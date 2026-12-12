@@ -193,7 +193,7 @@
   <div class="ad-card">
     <div style="font-weight:700;">Ad Break</div>
     <div class="ad-bar"><i id="adBarFill"></i></div>
-    <div class="ad-note" id="adNote">Reward unlocks in 5s…</div>
+    <div class="ad-note" id="adNote">Reward unlocks in 30s…</div>
   </div>
 </div>
 
@@ -295,7 +295,7 @@
     overlay.classList.add('show');
     barFill.style.transition='none'; barFill.style.width='0%';
     void barFill.offsetWidth;
-    var total=5;
+    var total=30;
     barFill.style.transition='width '+total+'s linear';
     requestAnimationFrame(function(){ barFill.style.width='100%'; });
     var left=total;
@@ -311,7 +311,7 @@
       state.credits+=1; save(); bump(creditPill); render();
       sfx.credit();
       toast('+1 Request Credit earned!','ok');
-    }, total*1000+300);
+    }, total*1000);
   });
 
   // ---------- redeem ----------
@@ -333,6 +333,7 @@
     if(state.ready<=0) return;
     sfx.click();
     sendBtn.classList.add('loading'); sendBtn.disabled=true;
+    var sendDuration=5000+Math.floor(Math.random()*3)*1000;
     setTimeout(function(){
       var sent=state.ready;
       state.processing+=sent; state.ready=0;
@@ -340,7 +341,7 @@
       sendBtn.classList.remove('loading');
       sfx.send();
       toast('Your likes are processing — it may take up to an hour to fully arrive.', 'ok');
-    }, 1100);
+    }, sendDuration);
   });
 
   // ---------- ambient particles ----------
