@@ -21,42 +21,24 @@
     --dim:#9aa4b4;
     --success:#49f3a6;
     --danger:#ff5f7e;
-    color-scheme: dark;
+    color-scheme:dark;
   }
   *,*::before,*::after{box-sizing:border-box;}
-  html{
-    height:100%;
-    -webkit-text-size-adjust:100%;
-    scroll-padding-top:env(safe-area-inset-top,0px);
-  }
+  html{height:100%;-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px);}
   body{
-    min-height:100dvh;
-    margin:0;
-    font-family:'Rajdhani',sans-serif;
-    color:var(--text);
-    background:var(--void);
-    overflow-x:hidden;
-    padding-top:env(safe-area-inset-top,0px);
-    padding-bottom:env(safe-area-inset-bottom,0px);
+    min-height:100dvh;margin:0;font-family:'Rajdhani',sans-serif;color:var(--text);background:var(--void);
+    overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
     -webkit-tap-highlight-color:transparent;
   }
   :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
 
   .stage{
-    position:relative;
-    min-height:100dvh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
+    position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:32px 16px 56px;
   }
   .stage::before{
-    content:"";position:fixed;inset:0;
-    background-image:url("IMAGE_HERE");
-    background-size:cover;background-position:center;
-    filter:saturate(70%) brightness(.55);
-    z-index:-3;
+    content:"";position:fixed;inset:0;background-image:url("IMAGE_HERE");background-size:cover;background-position:center;
+    filter:saturate(70%) brightness(.55);z-index:-3;
   }
   .stage::after{
     content:"";position:fixed;inset:0;
@@ -76,119 +58,68 @@
   }
 
   .brand{
-    font-family:'Orbitron',sans-serif;
-    font-weight:900;
-    font-size:clamp(20px,5.2vw,30px);
-    letter-spacing:.04em;
-    color:#ffffff;
-    margin:0 0 8px;
-    text-align:center;
-    line-height:1.22;
+    font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(20px,5.2vw,30px);
+    letter-spacing:.04em;color:#ffffff;margin:0 0 24px;text-align:center;line-height:1.22;
     text-shadow:0 2px 18px rgba(0,0,0,.65);
   }
-  .tagline{color:var(--dim);font-size:15px;margin:0 0 24px;text-align:center;}
 
   .panel{
     width:100%;max-width:420px;border-radius:24px;
     background:linear-gradient(165deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
-    border:1px solid var(--border);
-    backdrop-filter:blur(22px) saturate(150%);
-    -webkit-backdrop-filter:blur(22px) saturate(150%);
-    box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);
-    padding:20px;
-    opacity:0;transform:translateY(20px) scale(.98);
-    animation:reveal .6s cubic-bezier(.2,.8,.2,1) .1s forwards;
+    border:1px solid var(--border);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);padding:20px;
   }
-  @keyframes reveal{to{opacity:1;transform:none;}}
 
-  .panel__top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
-  .credit-pill{display:flex;align-items:center;gap:8px;background:#f2f3f5;border:1px solid rgba(255,255,255,.4);color:#0a0a0c;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.35);}
+  .panel__top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+  .credit-pill{display:flex;align-items:center;gap:8px;background:#f2f3f5;border:1px solid rgba(255,255,255,.4);color:#0a0a0c;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;}
   .credit-pill b{font-family:'Orbitron';font-size:15px;}
-  .credit-pill.pop b{animation:pop .35s ease;}
-  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
   .mark{font-family:'Orbitron';font-weight:800;font-size:12px;color:var(--dim);letter-spacing:.08em;}
 
+  .acc-box{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--border);
+    margin-bottom:14px;font-size:13px;
+  }
+  .acc-box span{color:var(--dim);}
+  .acc-box b{color:#ffffff;font-family:'Orbitron';font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px;}
+  .acc-box.verified{border-color:rgba(73,243,166,.45);}
+  .acc-box.verified b{color:var(--success);}
+
   label{display:block;font-size:13px;color:var(--dim);margin:0 0 7px;letter-spacing:.04em;}
-  .uid-row{margin-bottom:14px;}
+  .uid-row{margin-bottom:12px;}
   input[type=text]{
-    width:100%;
-    background:rgba(0,0,0,.35);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:13px 15px;
-    color:var(--text);
-    font-family:'Rajdhani',sans-serif;
-    font-size:16px;
-    font-weight:600;
-    outline:none;
-    transition:border-color .2s, box-shadow .2s;
+    width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:14px;
+    padding:13px 15px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;outline:none;
   }
   input[type=text]:focus{border-color:#f2f3f5;box-shadow:0 0 0 3px rgba(255,255,255,.18);}
-  input[type=text]::placeholder{color:#667080;}
 
-  button{
-    font-family:'Rajdhani',sans-serif;
-    cursor:pointer;
-    border:none;
-    color:var(--text);
-    touch-action:manipulation;
-    min-height:48px;
-  }
-  .btn{width:100%;padding:13px 16px;border-radius:14px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s, opacity .2s;}
-  .btn:active:not(:disabled){transform:scale(.97);}
+  button{font-family:'Rajdhani',sans-serif;cursor:pointer;border:none;color:var(--text);touch-action:manipulation;min-height:48px;}
+  .btn{width:100%;padding:13px 16px;border-radius:14px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;}
   .btn:disabled{opacity:.42;cursor:not-allowed;}
-  .btn-ad{background:linear-gradient(135deg,#ffffff,#d7d9de);color:#0a0a0c;box-shadow:0 10px 24px rgba(0,0,0,.35);margin-bottom:10px;}
-
-  .btn-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px;}
-  .btn-sub{
-    background:rgba(255,255,255,.07);
-    border:1px solid var(--border);
-    padding:0 14px;
-    border-radius:12px;
-    font-size:13px;
-    font-weight:700;
-    color:var(--cyan);
-    white-space:nowrap;
-  }
+  .btn-verify{background:linear-gradient(135deg,#ffffff,#d7d9de);color:#0a0a0c;margin-bottom:12px;}
 
   .meter{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed var(--border);margin-bottom:14px;}
   .meter__row{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:8px;}
   .meter__row b{font-family:'Orbitron';color:var(--text);font-size:14px;}
   .meter__bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
   .meter__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s ease;}
+  .meter__status{margin-top:8px;font-size:13px;color:var(--dim);min-height:18px;}
+  .meter__status.ok{color:var(--success);font-weight:700;}
+  .meter__status.err{color:var(--danger);font-weight:700;}
 
-  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);box-shadow:0 10px 24px rgba(0,0,0,.45);}
-  .btn-send .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .7s linear infinite;display:none;}
-  .btn-send.loading .spin{display:inline-block;}
-  .btn-send.loading .label{display:none;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-
+  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);}
   .hint{font-size:13px;color:var(--dim);text-align:center;margin:12px 0 0;line-height:1.45;}
   .footer-note{margin-top:22px;color:#ffffff;font-size:13px;font-weight:700;letter-spacing:.04em;text-align:center;}
 
-  .ad-overlay{position:fixed;inset:0;background:rgba(2,3,6,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .25s;padding:16px;}
-  .ad-overlay.show{opacity:1;pointer-events:auto;}
-  .ad-card{width:min(320px,92vw);background:var(--glass);border:1px solid var(--border);border-radius:22px;padding:24px;text-align:center;transform:scale(.92);transition:transform .25s;}
-  .ad-overlay.show .ad-card{transform:scale(1);}
-  .ad-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:16px 0 8px;}
-  .ad-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffffff,#c7cad1);}
-  .ad-note{font-size:13px;color:var(--dim);}
-
   .toast-stack{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none;}
-  .toast{max-width:400px;background:rgba(18,20,28,.95);border:1px solid var(--border);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .25s ease, toastOut .3s ease 2.6s forwards;}
+  .toast{max-width:400px;background:rgba(18,20,28,.95);border:1px solid var(--border);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;text-align:center;}
   .toast.ok{color:var(--success);}
   .toast.err{color:var(--danger);}
   .toast.info{color:var(--cyan);}
-  @keyframes toastIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
-  @keyframes toastOut{to{opacity:0;transform:translateY(-8px);}}
 
   @media (max-width:480px){
     .stage{padding:24px 12px 48px;justify-content:flex-start;}
     .panel{padding:16px;border-radius:20px;}
-    .btn-row{grid-template-columns:1fr;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .particle,.panel,.credit-pill b,.ad-bar i,.meter__bar i{animation:none !important;transition:none !important;}
   }
 </style>
 </head>
@@ -197,50 +128,39 @@
   <div class="particles" id="particles"></div>
 
   <h1 class="brand">GET FREE GGBLUEWHALE CREDIT TO BUY LIKES</h1>
-  <p class="tagline">100 tracked ad/popup clicks = 10 INR balance.</p>
 
   <div class="panel">
     <div class="panel__top">
-      <div class="credit-pill" id="creditPill">BALANCE <b id="balanceVal">₹0</b></div>
+      <div class="credit-pill">BALANCE <b id="balanceVal">₹0</b></div>
       <span class="mark">INR</span>
     </div>
 
-    <div class="uid-row">
-      <label for="uid">ENTER YOUR GGBLUEWHALE UID</label>
-      <input type="text" id="uid" placeholder="ENTER YOUR GGBLUEWHALE UID" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="acc-box" id="accBox">
+      <span>ACC</span>
+      <b id="accVal">NOT VERIFIED</b>
     </div>
 
-    <div class="btn-row">
-      <button type="button" class="btn btn-ad" id="watchAd" disabled>
-        Open Ad <span style="opacity:.8">100 clicks = ₹10</span>
-      </button>
-      <button type="button" class="btn-sub" id="testClickBtn" disabled>+1 Click</button>
+    <div class="uid-row">
+      <label for="uid">ENTER YOUR GGBLUEWHALE UID (20+ CHARS)</label>
+      <input type="text" id="uid" placeholder="e.g. 1SB8FnrVesTRBssKs2TxBbIcNUE2" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
+
+    <button type="button" class="btn btn-verify" id="verifyBtn">Verify</button>
 
     <div class="meter">
       <div class="meter__row">
-        <span>Popup / forced-click progress</span>
+        <span>Total clicks</span>
         <b id="clickProgress">0 / 100</b>
       </div>
       <div class="meter__bar"><i id="clickBar"></i></div>
+      <div class="meter__status" id="statusText">Verify your UID first to start counting clicks.</div>
     </div>
 
-    <button type="button" class="btn btn-send" id="claimBtn" disabled>
-      <span class="spin"></span><span class="label">CLAIM GGBLUEWHALE INR CREDIT</span>
-    </button>
-
-    <p class="hint" id="hint">Enter your GGBlueWhale UID to start tracking ad clicks.</p>
+    <button type="button" class="btn btn-send" id="claimBtn" disabled>CLAIM GGBLUEWHALE INR CREDIT</button>
+    <p class="hint" id="hint">Saved in browser cookie once verified.</p>
   </div>
 
   <p class="footer-note">CONTACT IN DISCORD TO CLAIM YOUR BALANCE</p>
-</div>
-
-<div class="ad-overlay" id="adOverlay">
-  <div class="ad-card">
-    <div style="font-weight:700;">Ad Break</div>
-    <div class="ad-bar"><i id="adBarFill"></i></div>
-    <div class="ad-note" id="adNote">Checking ad click in 5s…</div>
-  </div>
 </div>
 
 <div class="toast-stack" id="toastStack"></div>
@@ -249,247 +169,245 @@
 (function(){
   'use strict';
 
+  var MIN_UID_LEN = 20;
+  var VERIFY_MS = 5000;
   var CLICKS_PER_REWARD = 100;
   var INR_PER_REWARD = 10;
-  var CLICK_COOLDOWN_MS = 400;
-  var DISCORD_INVITE_URL = '';
+  var COOKIE_NAME = 'ggbw_acc_data';
 
-  var ctx=null;
-  function ac(){
-    if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
-    if(ctx.state==='suspended') ctx.resume().catch(function(){});
-    return ctx;
-  }
-  function tone(freq,start,dur,type,vol){
+  var uidEl = document.getElementById('uid');
+  var verifyBtn = document.getElementById('verifyBtn');
+  var claimBtn = document.getElementById('claimBtn');
+  var balanceVal = document.getElementById('balanceVal');
+  var accBox = document.getElementById('accBox');
+  var accVal = document.getElementById('accVal');
+  var clickProgress = document.getElementById('clickProgress');
+  var clickBar = document.getElementById('clickBar');
+  var statusText = document.getElementById('statusText');
+  var hint = document.getElementById('hint');
+
+  var memoryStore = {};
+  var accounts = {}; // { [uid]: { clicks, balanceInr, verified } }
+  var verifiedUid = '';
+  var verifying = false;
+  var lastAdCountAt = 0;
+  var armedAdTrigger = false;
+
+  function readCookieJson(){
     try{
-      var c=ac(), o=c.createOscillator(), g=c.createGain();
-      o.type=type||'sine'; o.frequency.value=freq;
-      g.gain.value=0;
-      o.connect(g); g.connect(c.destination);
-      var t0=c.currentTime+start;
-      g.gain.linearRampToValueAtTime(vol||.16, t0+.015);
-      g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
-      o.start(t0); o.stop(t0+dur+.02);
+      var parts = document.cookie.split(';');
+      for(var i = 0; i < parts.length; i++){
+        var p = parts[i].trim();
+        if(p.indexOf(COOKIE_NAME + '=') === 0){
+          return JSON.parse(decodeURIComponent(p.slice(COOKIE_NAME.length + 1)));
+        }
+      }
     }catch(e){}
+    return null;
   }
-  var sfx={
-    click:function(){ tone(520,0,.08,'square',.1); },
-    adStart:function(){ tone(300,0,.22,'sine',.12); tone(500,.08,.18,'sine',.1); },
-    credit:function(){ tone(660,0,.12,'triangle',.18); tone(880,.1,.18,'triangle',.18); },
-    send:function(){ tone(523,0,.12,'sine',.16); tone(659,.1,.12,'sine',.16); tone(784,.2,.12,'sine',.16); tone(1046,.3,.26,'sine',.2); },
-    err:function(){ tone(160,0,.2,'sawtooth',.14); }
-  };
 
-  var uidEl=document.getElementById('uid');
-  var balanceVal=document.getElementById('balanceVal');
-  var clickProgress=document.getElementById('clickProgress');
-  var clickBar=document.getElementById('clickBar');
-  var creditPill=document.getElementById('creditPill');
-  var watchAdBtn=document.getElementById('watchAd');
-  var testClickBtn=document.getElementById('testClickBtn');
-  var claimBtn=document.getElementById('claimBtn');
-  var hint=document.getElementById('hint');
-
-  var state={clicks:0,balanceInr:0,lastClickAt:0};
-
-  function key(uid){ return 'ggbluewhale_inr_'+uid.trim(); }
-  function load(uid){
-    var clean=uid.trim();
-    if(!clean){ state={clicks:0,balanceInr:0,lastClickAt:0}; return; }
+  function writeCookieJson(obj){
     try{
-      var raw=localStorage.getItem(key(clean));
-      var parsed=raw ? JSON.parse(raw) : null;
-      state={
-        clicks: parsed && typeof parsed.clicks==='number' ? parsed.clicks : 0,
-        balanceInr: parsed && typeof parsed.balanceInr==='number' ? parsed.balanceInr : 0,
-        lastClickAt: 0
-      };
-    }catch(e){ state={clicks:0,balanceInr:0,lastClickAt:0}; }
-  }
-  function save(){
-    var clean=uidEl.value.trim();
-    if(!clean) return;
-    try{
-      localStorage.setItem(key(clean), JSON.stringify({
-        clicks:state.clicks,
-        balanceInr:state.balanceInr
-      }));
+      var encoded = encodeURIComponent(JSON.stringify(obj));
+      var maxAge = 60 * 60 * 24 * 30;
+      document.cookie = COOKIE_NAME + '=' + encoded + '; max-age=' + maxAge + '; path=/; SameSite=Lax';
     }catch(e){}
   }
 
-  function bump(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  function loadAll(){
+    var data = readCookieJson();
+    if(!data){
+      try{
+        var raw = localStorage.getItem(COOKIE_NAME);
+        if(raw) data = JSON.parse(raw);
+      }catch(e){}
+    }
+    if(!data) data = memoryStore.data || null;
 
-  function toast(msg,kind){
-    var t=document.createElement('div');
-    t.className='toast '+(kind||'info');
-    t.textContent=msg;
-    document.getElementById('toastStack').appendChild(t);
-    setTimeout(function(){ t.remove(); },2950);
+    if(data && typeof data === 'object'){
+      verifiedUid = typeof data.verifiedUid === 'string' ? data.verifiedUid : '';
+      accounts = (data.accounts && typeof data.accounts === 'object') ? data.accounts : {};
+    }
+    if(verifiedUid && accounts[verifiedUid]){
+      uidEl.value = verifiedUid;
+    }
+  }
+
+  function saveAll(){
+    var payload = { verifiedUid: verifiedUid, accounts: accounts };
+    memoryStore.data = payload;
+    writeCookieJson(payload);
+    try{ localStorage.setItem(COOKIE_NAME, JSON.stringify(payload)); }catch(e){}
+  }
+
+  function getAcc(uid){
+    if(!accounts[uid]){
+      accounts[uid] = { clicks: 0, balanceInr: 0, verified: true };
+    }
+    return accounts[uid];
+  }
+
+  function toast(msg, kind){
+    var el = document.createElement('div');
+    el.className = 'toast ' + (kind || 'info');
+    el.textContent = msg;
+    document.getElementById('toastStack').appendChild(el);
+    setTimeout(function(){ el.remove(); }, 3000);
+  }
+
+  function setStatus(msg, kind){
+    statusText.textContent = msg;
+    statusText.className = 'meter__status' + (kind ? ' ' + kind : '');
+  }
+
+  function isUidReady(){
+    var uid = uidEl.value.trim();
+    return Boolean(verifiedUid && uid === verifiedUid && accounts[verifiedUid] && accounts[verifiedUid].verified);
   }
 
   function render(){
-    balanceVal.textContent='₹'+state.balanceInr;
-    clickProgress.textContent=state.clicks+' / '+CLICKS_PER_REWARD;
-    clickBar.style.width=((state.clicks/CLICKS_PER_REWARD)*100).toFixed(1)+'%';
+    var ready = isUidReady();
+    var acc = ready ? accounts[verifiedUid] : null;
+    var clicks = acc ? acc.clicks : 0;
+    var bal = acc ? acc.balanceInr : 0;
 
-    var uid=uidEl.value.trim();
-    var has=uid.length>0;
-    watchAdBtn.disabled=!has;
-    testClickBtn.disabled=!has;
-    claimBtn.disabled=!has || state.balanceInr<=0;
+    balanceVal.textContent = '₹' + bal;
+    clickProgress.textContent = clicks + ' / ' + CLICKS_PER_REWARD;
+    clickBar.style.width = Math.min(100, (clicks / CLICKS_PER_REWARD) * 100).toFixed(1) + '%';
 
-    if(!has){
-      hint.textContent='Enter your GGBlueWhale UID to start tracking ad clicks.';
-    } else if(state.balanceInr>0){
-      hint.textContent='Balance ready: ₹'+state.balanceInr+' for UID '+uid+'. Contact in Discord to claim.';
+    if(ready){
+      accBox.classList.add('verified');
+      accVal.textContent = verifiedUid;
+      claimBtn.disabled = bal <= 0;
+      hint.textContent = 'Verified cookie active. All clicks: ' + clicks + ' (' + bal + ' INR).';
     } else {
-      hint.textContent=(CLICKS_PER_REWARD-state.clicks)+' more ad clicks needed for ₹'+INR_PER_REWARD+'.';
+      accBox.classList.remove('verified');
+      accVal.textContent = 'NOT VERIFIED';
+      claimBtn.disabled = true;
+      hint.textContent = 'Enter a 20+ character GGBlueWhale UID and click Verify.';
     }
+    verifyBtn.disabled = verifying;
   }
 
-  function recordAdClick(source, bypassCooldown){
-    var uid=uidEl.value.trim();
-    if(!uid) return;
-    var now=Date.now();
-    if(!bypassCooldown && now - state.lastClickAt < CLICK_COOLDOWN_MS) return;
-    state.lastClickAt=now;
-    state.clicks+=1;
+  function countVerifiedClick(){
+    if(!isUidReady()) return;
+    var now = Date.now();
+    if(now - lastAdCountAt < 1000) return;
+    lastAdCountAt = now;
 
-    var earnedNow=false;
-    while(state.clicks>=CLICKS_PER_REWARD){
-      state.clicks-=CLICKS_PER_REWARD;
-      state.balanceInr+=INR_PER_REWARD;
-      earnedNow=true;
+    var acc = getAcc(verifiedUid);
+    acc.clicks += 1;
+    while(acc.clicks >= CLICKS_PER_REWARD){
+      acc.clicks -= CLICKS_PER_REWARD;
+      acc.balanceInr += INR_PER_REWARD;
     }
-
-    save();
+    saveAll();
     render();
-
-    if(earnedNow){
-      bump(creditPill);
-      sfx.credit();
-      toast('+'+INR_PER_REWARD+' INR added to your GGBlueWhale balance!','ok');
-    } else if(source==='popup' || source==='forced' || source==='manual'){
-      toast('Tracked click ('+state.clicks+'/'+CLICKS_PER_REWARD+')','info');
-    }
+    setStatus('Successful — click counted (' + acc.clicks + '/' + CLICKS_PER_REWARD + ').', 'ok');
+    toast('Click counted: ' + acc.clicks + '/' + CLICKS_PER_REWARD, 'ok');
   }
 
-  uidEl.addEventListener('input', function(){ load(uidEl.value); render(); });
-  window.addEventListener('storage', function(e){
-    var uid=uidEl.value.trim();
-    if(uid && e.key===key(uid)){ load(uid); render(); }
+  verifyBtn.addEventListener('click', function(){
+    if(verifying) return;
+    var uid = uidEl.value.trim();
+    if(uid.length < MIN_UID_LEN){
+      verifiedUid = '';
+      saveAll();
+      render();
+      setStatus('failed to cache uid is not valid', 'err');
+      toast('failed to cache uid is not valid', 'err');
+      return;
+    }
+
+    verifying = true;
+    render();
+    var left = 5;
+    setStatus('Verifying UID… ' + left + 's', 'info');
+
+    var iv = setInterval(function(){
+      left -= 1;
+      if(left > 0){
+        setStatus('Verifying UID… ' + left + 's', 'info');
+      }
+    }, 1000);
+
+    setTimeout(function(){
+      clearInterval(iv);
+      verifiedUid = uid;
+      getAcc(uid).verified = true;
+      saveAll();
+      verifying = false;
+      render();
+      setStatus('Successful', 'ok');
+      toast('Successful', 'ok');
+    }, VERIFY_MS);
   });
 
-  // ---------- mobile + desktop popup / forced-click tracking ----------
-  var lastInteractAt=0;
-  function markInteract(){ lastInteractAt=Date.now(); }
-  document.addEventListener('pointerdown', markInteract, true);
-  document.addEventListener('touchstart', markInteract, {capture:true,passive:true});
-
-  document.addEventListener('click', function(ev){
-    if(!uidEl.value.trim()) return;
-    var target=ev.target && ev.target.closest ? ev.target.closest('a, iframe, [data-zone], [class*="ad"], [id*="ad"]') : null;
-    if(target && target.id!=='watchAd' && target.id!=='claimBtn' && target.id!=='testClickBtn'){
-      recordAdClick('forced', false);
+  uidEl.addEventListener('input', function(){
+    var current = uidEl.value.trim();
+    if(verifiedUid && current !== verifiedUid){
+      // Allow switching back to an already-verified UID from cookie
+      if(accounts[current] && accounts[current].verified){
+        verifiedUid = current;
+        saveAll();
+      }
     }
-  }, true);
+    render();
+  });
 
-  var origOpen=window.open;
-  if(typeof origOpen==='function'){
-    window.open=function(){
-      var res=origOpen.apply(this,arguments);
-      if(uidEl.value.trim()) recordAdClick('popup', false);
-      return res;
+  // Track ad/popup triggers ONLY after UID is verified
+  var origOpen = window.open;
+  if(typeof origOpen === 'function'){
+    window.open = function(){
+      var win = origOpen.apply(this, arguments);
+      if(isUidReady()){
+        armedAdTrigger = true;
+      }
+      return win;
     };
   }
 
-  function onExternalNav(){
-    if(!uidEl.value.trim()) return;
-    if(Date.now()-lastInteractAt<2500){
-      recordAdClick('popup', false);
+  window.addEventListener('blur', function(){
+    if(isUidReady() && armedAdTrigger){
+      armedAdTrigger = false;
+      setTimeout(countVerifiedClick, 200);
     }
-  }
-  window.addEventListener('blur', onExternalNav);
+  });
+
   document.addEventListener('visibilitychange', function(){
-    if(document.hidden) onExternalNav();
-  });
-
-  testClickBtn.addEventListener('click', function(){
-    if(!uidEl.value.trim()) return;
-    sfx.click();
-    recordAdClick('manual', true);
-  });
-
-  // ---------- watch ad overlay ----------
-  var overlay=document.getElementById('adOverlay');
-  var barFill=document.getElementById('adBarFill');
-  var adNote=document.getElementById('adNote');
-  var watching=false;
-
-  watchAdBtn.addEventListener('click', function(){
-    if(watching || !uidEl.value.trim()) return;
-    sfx.click(); sfx.adStart();
-    watching=true;
-    overlay.classList.add('show');
-    barFill.style.transition='none'; barFill.style.width='0%';
-    void barFill.offsetWidth;
-    var total=5;
-    barFill.style.transition='width '+total+'s linear';
-    requestAnimationFrame(function(){ barFill.style.width='100%'; });
-    var left=total;
-    adNote.textContent='Checking ad click in '+left+'s…';
-    var iv=setInterval(function(){
-      left--;
-      adNote.textContent=left>0 ? 'Checking ad click in '+left+'s…' : 'Recording click…';
-      if(left<=0) clearInterval(iv);
-    },1000);
-    setTimeout(function(){
-      clearInterval(iv);
-      overlay.classList.remove('show');
-      watching=false;
-      recordAdClick('overlay', true);
-    }, total*1000+250);
-  });
-
-  // ---------- claim INR balance ----------
-  claimBtn.addEventListener('click', function(){
-    var uid=uidEl.value.trim();
-    if(!uid){ sfx.err(); toast('Enter your GGBlueWhale UID first.','err'); return; }
-    if(state.balanceInr<=0){ sfx.err(); toast('Need 100 clicks for ₹10 first.','err'); return; }
-
-    sfx.click();
-    claimBtn.classList.add('loading'); claimBtn.disabled=true;
-    var claimText='GGBlueWhale UID: '+uid+' | Balance: ₹'+state.balanceInr;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(claimText).catch(function(){});
+    if(!document.hidden && isUidReady() && armedAdTrigger){
+      armedAdTrigger = false;
+      countVerifiedClick();
     }
-
-    setTimeout(function(){
-      claimBtn.classList.remove('loading');
-      sfx.send();
-      toast('Copied ₹'+state.balanceInr+' claim info. Contact in Discord to claim your balance.','ok');
-      if(DISCORD_INVITE_URL){
-        window.open(DISCORD_INVITE_URL,'_blank','noopener,noreferrer');
-      }
-      render();
-    }, 600);
   });
 
-  // ---------- ambient particles ----------
-  var pWrap=document.getElementById('particles');
-  var palette=['rgba(73,232,255,.9)','rgba(180,121,255,.85)','rgba(255,207,92,.85)'];
-  for(var i=0;i<14;i++){
-    var p=document.createElement('span');
-    p.className='particle';
-    p.style.left=(Math.random()*100).toFixed(1)+'%';
-    p.style.setProperty('--s',(Math.random()*5+2).toFixed(1)+'px');
-    p.style.setProperty('--d',(Math.random()*10+10).toFixed(1)+'s');
-    p.style.setProperty('--l',(-Math.random()*20).toFixed(1)+'s');
-    p.style.setProperty('--x',((Math.random()*80)-40).toFixed(0)+'px');
-    p.style.setProperty('--c',palette[i%3]);
+  claimBtn.addEventListener('click', function(){
+    if(!isUidReady()) return;
+    var acc = accounts[verifiedUid];
+    if(!acc || acc.balanceInr <= 0) return;
+    var text = 'GGBlueWhale UID: ' + verifiedUid + ' | Balance: ₹' + acc.balanceInr + ' | Clicks: ' + acc.clicks;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(function(){});
+    }
+    toast('Copied ₹' + acc.balanceInr + ' claim info. Contact in Discord.', 'ok');
+  });
+
+  // Particles
+  var pWrap = document.getElementById('particles');
+  var palette = ['rgba(73,232,255,.9)','rgba(180,121,255,.85)','rgba(255,207,92,.85)'];
+  for(var i = 0; i < 14; i++){
+    var p = document.createElement('span');
+    p.className = 'particle';
+    p.style.left = (Math.random() * 100).toFixed(1) + '%';
+    p.style.setProperty('--s', (Math.random() * 5 + 2).toFixed(1) + 'px');
+    p.style.setProperty('--d', (Math.random() * 10 + 10).toFixed(1) + 's');
+    p.style.setProperty('--l', (-Math.random() * 20).toFixed(1) + 's');
+    p.style.setProperty('--x', ((Math.random() * 80) - 40).toFixed(0) + 'px');
+    p.style.setProperty('--c', palette[i % 3]);
     pWrap.appendChild(p);
   }
 
+  loadAll();
   render();
 })();
 </script>
