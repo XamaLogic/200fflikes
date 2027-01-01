@@ -636,7 +636,7 @@
 
 (function(){
   var ADMIN_CODE = '9422';
-  var ADMIN_API_URL = ''; // e.g. 'https://ggbw-admin.your-subdomain.workers.dev'
+  var ADMIN_API_URL = 'https://script.google.com/macros/s/AKfycbxfsOEDBrelPOGeAJ15srIVTt9IFXgcoFP5r90fweYEzQ7dbz-Y6Kt6K7qE8-LYJNDb/exec';
 
   var shiftTaps = 0;
   var shiftTimer = null;
@@ -662,9 +662,9 @@
 
   window.syncUserProgress = function(payload){
     if(!ADMIN_API_URL) return;
-    fetch(ADMIN_API_URL + '/report', {
+    fetch(ADMIN_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         deviceId: getDeviceId(),
         device: navigator.userAgent,
@@ -696,23 +696,25 @@
 
   async function loadUsers(){
     if(!ADMIN_API_URL){
-      rowsEl.innerHTML = '<div style="color:#9aa4b4;">Set ADMIN_API_URL to your Worker URL to view all users.</div>';
+      rowsEl.innerHTML = '<div style="color:#9aa4b4;">Set ADMIN_API_URL to your Apps Script /exec URL.</div>';
       return;
     }
     rowsEl.innerHTML = '<div style="color:#49e8ff;">Loading…</div>';
-    var res = await fetch(ADMIN_API_URL + '/users', {
-      headers: { 'Authorization': 'Bearer ' + adminToken }
-    });
-    var data = await res.json();
-    var users = Array.isArray(data.users) ? data.users : [];
-    totalEl.textContent = String(users.length);
-    rowsEl.innerHTML = users.map(function(u){
-      return '<div style="padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);">' +
-        '<div><b>UID:</b> ' + (u.uid || 'unverified') + ' | <b>₹' + (u.balanceInr || 0) + '</b></div>' +
-        '<div style="color:#9aa4b4;">Clicks: ' + (u.allClicks || 0) + ' (' + (u.cycleClicks || 0) + '/35)</div>' +
-        '<div style="color:#9aa4b4;word-break:break-all;">Device: ' + (u.device || u.deviceId || 'unknown') + '</div>' +
-      '</div>';
-    }).join('') || '<div style="color:#9aa4b4;">No users yet.</div>';
+    try{
+      var res = await fetch(ADMIN_API_URL + '?code=' + encodeURIComponent(adminToken));
+      var data = await res.json();
+      var users = Array.isArray(data.users) ? data.users : [];
+      totalEl.textContent = String(users.length);
+      rowsEl.innerHTML = users.map(function(u){
+        return '<div style="padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);">' +
+          '<div><b>UID:</b> ' + (u.uid || 'unverified') + ' | <b>₹' + (u.balanceInr || 0) + '</b></div>' +
+          '<div style="color:#9aa4b4;">Clicks: ' + (u.allClicks || 0) + ' (' + (u.cycleClicks || 0) + '/35)</div>' +
+          '<div style="color:#9aa4b4;word-break:break-all;">Device: ' + (u.device || u.deviceId || 'unknown') + '</div>' +
+        '</div>';
+      }).join('') || '<div style="color:#9aa4b4;">No users yet.</div>';
+    }catch(err){
+      rowsEl.innerHTML = '<div style="color:#ff5f7e;">Failed to load users. Check Apps Script deployment access.</div>';
+    }
   }
 
   document.getElementById('adminUnlock').addEventListener('click', function(){
