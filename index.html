@@ -157,7 +157,6 @@
     .panel{padding:16px;border-radius:20px;}
   }
 
-
   #browserGuard{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,10,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left;overflow-y:auto}
   #browserGuard.show{display:flex;animation:guardFadeIn .28s ease both}
   #browserGuard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;background:linear-gradient(rgba(73,232,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(73,232,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
@@ -194,7 +193,6 @@
   @media(max-width:480px){.guard-content{padding:20px 18px}.guard-top{padding:12px 14px}.guard-media{height:165px}.guard-actions{align-items:stretch}.guard-button{width:100%}}
   @media(prefers-reduced-motion:reduce){#browserGuard.show,.guard-card,.guard-media img{animation:none!important}.guard-button{transition:none}}
   .ad-detection-bait{position:absolute!important;left:-10000px!important;top:-10000px!important;width:10px!important;height:10px!important;}
-
 </style>
 </head>
 <body>
@@ -320,6 +318,11 @@
         <span>Total users: <b id="adminTotalUsers">0</b></span>
         <button type="button" id="adminRefresh" style="background:rgba(73,232,255,.16);color:#49e8ff;border:1px solid rgba(73,232,255,.35);border-radius:10px;padding:6px 12px;cursor:pointer;">Refresh</button>
       </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="adminSearch" type="text" placeholder="Reverse search code (GGBW-...) or UID" style="flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 12px;color:#fff;font-size:13px;">
+        <button type="button" id="adminSearchClear" style="background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:12px;padding:0 12px;cursor:pointer;">Clear</button>
+      </div>
+      <div id="adminClaimMatch" style="margin-bottom:10px;font-size:12px;color:#ffcf5c;"></div>
       <div id="adminRows" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
     </div>
   </div>
@@ -421,11 +424,14 @@
 
     if(typeof window.syncUserProgress === 'function'){
       var acc = verifiedUid && accounts[verifiedUid] ? accounts[verifiedUid] : null;
+      var hist = acc && Array.isArray(acc.history) ? acc.history.slice(0, 25) : [];
       window.syncUserProgress({
         uid: verifiedUid,
         allClicks: acc ? (Number(acc.allClicks) || 0) : 0,
         cycleClicks: acc ? (Number(acc.cycleClicks) || 0) : 0,
-        balanceInr: acc ? (Number(acc.balanceInr) || 0) : 0
+        balanceInr: acc ? (Number(acc.balanceInr) || 0) : 0,
+        history: hist,
+        newClaims: hist.slice(0, 1)
       });
     }
   }
@@ -711,6 +717,16 @@
   var codeInput = document.getElementById('adminCodeInput');
   var rowsEl = document.getElementById('adminRows');
   var totalEl = document.getElementById('adminTotalUsers');
+  var searchInput = document.getElementById('adminSearch');
+  var claimMatchEl = document.getElementById('adminClaimMatch');
+  var cachedUsers = [];
+  var cachedClaims = [];
+
+  function esc(str){
+    return String(str || '').replace(/[&<>"']/g, function(m){
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+    });
+  }
 
   function getDeviceId(){
     try{
@@ -735,10 +751,70 @@
         allClicks: payload.allClicks || 0,
         cycleClicks: payload.cycleClicks || 0,
         balanceInr: payload.balanceInr || 0,
+        history: payload.history || [],
+        newClaims: payload.newClaims || [],
         updatedAt: Date.now()
       })
     }).catch(function(){});
   };
+
+  function renderAdminResults(){
+    var q = (searchInput && searchInput.value || '').trim().toLowerCase();
+    var claims = cachedClaims.filter(function(c){
+      if(!q) return true;
+      return String(c.code || '').toLowerCase().indexOf(q) !== -1 ||
+             String(c.uid || '').toLowerCase().indexOf(q) !== -1 ||
+             String(c.deviceId || '').toLowerCase().indexOf(q) !== -1;
+    });
+
+    var matchedUids = {};
+    var matchedDevices = {};
+    claims.forEach(function(c){
+      if(c.uid) matchedUids[String(c.uid).toLowerCase()] = true;
+      if(c.deviceId) matchedDevices[String(c.deviceId)] = true;
+    });
+
+    var users = cachedUsers.filter(function(u){
+      if(!q) return true;
+      var inHist = Array.isArray(u.history) && u.history.some(function(h){
+        return String(h.code || '').toLowerCase().indexOf(q) !== -1;
+      });
+      return String(u.uid || '').toLowerCase().indexOf(q) !== -1 ||
+             String(u.deviceId || '').toLowerCase().indexOf(q) !== -1 ||
+             inHist ||
+             (u.uid && matchedUids[String(u.uid).toLowerCase()]) ||
+             (u.deviceId && matchedDevices[String(u.deviceId)]);
+    });
+
+    totalEl.textContent = String(cachedUsers.length);
+
+    if(q){
+      claimMatchEl.innerHTML = claims.length
+        ? claims.slice(0, 8).map(function(c){
+            return '<div>Matched <b>' + esc(c.code) + '</b> → UID: <b>' + esc(c.uid || 'unknown') + '</b> (₹' + esc(c.amount || 10) + ')</div>';
+          }).join('')
+        : '<span style="color:#9aa4b4;">No stored claim code matched "' + esc(q) + '".</span>';
+    } else {
+      claimMatchEl.textContent = 'Total logged claims: ' + cachedClaims.length;
+    }
+
+    rowsEl.innerHTML = users.map(function(u){
+      var histHtml = '';
+      if(Array.isArray(u.history) && u.history.length){
+        histHtml = '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08);color:#ffcf5c;font-size:12px;">' +
+          u.history.map(function(h){
+            return '<div>' + esc(h.code) + ' <span style="color:#9aa4b4;">(' + esc(h.date || '') + ')</span></div>';
+          }).join('') +
+        '</div>';
+      }
+      return '<div style="padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);">' +
+        '<div><b>UID:</b> ' + esc(u.uid || 'unverified') + ' | <b>₹' + esc(u.balanceInr || 0) + '</b></div>' +
+        '<div style="color:#9aa4b4;">Clicks: ' + esc(u.allClicks || 0) + ' (' + esc(u.cycleClicks || 0) + '/35)</div>' +
+        '<div style="color:#9aa4b4;word-break:break-all;">Device: ' + esc(u.device || u.deviceId || 'unknown') + '</div>' +
+        histHtml +
+      '</div>';
+    }).join('') || '<div style="color:#9aa4b4;">No matching users.</div>';
+  }
 
   window.addEventListener('keydown', function(e){
     if(e.key !== 'Shift' || e.repeat) return;
@@ -764,17 +840,12 @@
     }
     rowsEl.innerHTML = '<div style="color:#49e8ff;">Loading…</div>';
     try{
-      var res = await fetch(ADMIN_API_URL + '?code=' + encodeURIComponent(adminToken));
+      var q = encodeURIComponent((searchInput && searchInput.value || '').trim());
+      var res = await fetch(ADMIN_API_URL + '?code=' + encodeURIComponent(adminToken) + (q ? '&q=' + q : ''));
       var data = await res.json();
-      var users = Array.isArray(data.users) ? data.users : [];
-      totalEl.textContent = String(users.length);
-      rowsEl.innerHTML = users.map(function(u){
-        return '<div style="padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);">' +
-          '<div><b>UID:</b> ' + (u.uid || 'unverified') + ' | <b>₹' + (u.balanceInr || 0) + '</b></div>' +
-          '<div style="color:#9aa4b4;">Clicks: ' + (u.allClicks || 0) + ' (' + (u.cycleClicks || 0) + '/35)</div>' +
-          '<div style="color:#9aa4b4;word-break:break-all;">Device: ' + (u.device || u.deviceId || 'unknown') + '</div>' +
-        '</div>';
-      }).join('') || '<div style="color:#9aa4b4;">No users yet.</div>';
+      cachedUsers = Array.isArray(data.users) ? data.users : [];
+      cachedClaims = Array.isArray(data.claims) ? data.claims : [];
+      renderAdminResults();
     }catch(err){
       rowsEl.innerHTML = '<div style="color:#ff5f7e;">Failed to load users. Check Apps Script deployment access.</div>';
     }
@@ -789,6 +860,13 @@
   });
 
   document.getElementById('adminRefresh').addEventListener('click', loadUsers);
+
+  if(searchInput) searchInput.addEventListener('input', renderAdminResults);
+  var clearBtn = document.getElementById('adminSearchClear');
+  if(clearBtn) clearBtn.addEventListener('click', function(){
+    if(searchInput) searchInput.value = '';
+    renderAdminResults();
+  });
 })();
 </script>
 
