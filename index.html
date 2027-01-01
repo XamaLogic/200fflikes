@@ -103,6 +103,7 @@
   .meter__row b{font-family:'Orbitron';color:var(--text);font-size:14px;}
   .meter__bar{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
   .meter__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s ease;}
+  .meter__meta{margin-top:8px;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);}
   .meter__status{margin-top:8px;font-size:13px;color:var(--dim);min-height:18px;}
   .meter__status.ok{color:var(--success);font-weight:700;}
   .meter__status.err{color:var(--danger);font-weight:700;}
@@ -132,7 +133,7 @@
   <div class="panel">
     <div class="panel__top">
       <div class="credit-pill">BALANCE <b id="balanceVal">₹0</b></div>
-      <span class="mark">INR</span>
+      <span class="mark">50 = ₹10</span>
     </div>
 
     <div class="acc-box" id="accBox">
@@ -149,10 +150,13 @@
 
     <div class="meter">
       <div class="meter__row">
-        <span>Total clicks</span>
-        <b id="clickProgress">0 / 100</b>
+        <span>Next ₹10 progress</span>
+        <b id="clickProgress">0 / 50</b>
       </div>
       <div class="meter__bar"><i id="clickBar"></i></div>
+      <div class="meter__meta">
+        <span>All clicks: <b id="allClicksVal">0</b></span>
+      </div>
       <div class="meter__status" id="statusText">Verify your UID first to start counting clicks.</div>
     </div>
 
@@ -171,7 +175,8 @@
 
   var MIN_UID_LEN = 20;
   var VERIFY_MS = 5000;
-  var CLICKS_PER_REWARD = 100;
+  var REQUIRED_AD_MS = 5000;
+  var CLICKS_PER_REWARD = 50;
   var INR_PER_REWARD = 10;
   var COOKIE_NAME = 'ggbw_acc_data';
 
@@ -183,15 +188,18 @@
   var accVal = document.getElementById('accVal');
   var clickProgress = document.getElementById('clickProgress');
   var clickBar = document.getElementById('clickBar');
+  var allClicksVal = document.getElementById('allClicksVal');
   var statusText = document.getElementById('statusText');
   var hint = document.getElementById('hint');
 
   var memoryStore = {};
-  var accounts = {}; // { [uid]: { clicks, balanceInr, verified } }
+  var accounts = {}; // { [uid]: { allClicks, cycleClicks, balanceInr, verified } }
   var verifiedUid = '';
   var verifying = false;
-  var lastAdCountAt = 0;
-  var armedAdTrigger = false;
+  var pendingWindow = null;
+  var adOpenedAt = 0;
+  var watchingAdTab = false;
+  var lastCountAt = 0;
 
   function readCookieJson(){
     try{
@@ -242,7 +250,7 @@
 
   function getAcc(uid){
     if(!accounts[uid]){
-      accounts[uid] = { clicks: 0, balanceInr: 0, verified: true };
+      accounts[uid] = { allClicks: 0, cycleClicks: 0, balanceInr: 0, verified: true };
     }
     return accounts[uid];
   }
@@ -268,18 +276,20 @@
   function render(){
     var ready = isUidReady();
     var acc = ready ? accounts[verifiedUid] : null;
-    var clicks = acc ? acc.clicks : 0;
-    var bal = acc ? acc.balanceInr : 0;
+    var allClicks = acc ? (Number(acc.allClicks) || 0) : 0;
+    var cycleClicks = acc ? (Number(acc.cycleClicks) || 0) : 0;
+    var bal = acc ? (Number(acc.balanceInr) || 0) : 0;
 
     balanceVal.textContent = '₹' + bal;
-    clickProgress.textContent = clicks + ' / ' + CLICKS_PER_REWARD;
-    clickBar.style.width = Math.min(100, (clicks / CLICKS_PER_REWARD) * 100).toFixed(1) + '%';
+    allClicksVal.textContent = String(allClicks);
+    clickProgress.textContent = cycleClicks + ' / ' + CLICKS_PER_REWARD;
+    clickBar.style.width = Math.min(100, (cycleClicks / CLICKS_PER_REWARD) * 100).toFixed(1) + '%';
 
     if(ready){
       accBox.classList.add('verified');
       accVal.textContent = verifiedUid;
       claimBtn.disabled = bal <= 0;
-      hint.textContent = 'Verified cookie active. All clicks: ' + clicks + ' (' + bal + ' INR).';
+      hint.textContent = 'Verified cookie active. All clicks: ' + allClicks + ' | Balance: ₹' + bal + '.';
     } else {
       accBox.classList.remove('verified');
       accVal.textContent = 'NOT VERIFIED';
@@ -289,22 +299,47 @@
     verifyBtn.disabled = verifying;
   }
 
-  function countVerifiedClick(){
+  function armAdTimer(win){
+    if(!isUidReady()) return;
+    if(win) pendingWindow = win;
+    if(!watchingAdTab){
+      watchingAdTab = true;
+      adOpenedAt = Date.now();
+      setStatus('Processing…', 'info');
+    }
+  }
+
+  function finishAdTimer(){
+    if(!watchingAdTab) return;
+    var elapsed = Date.now() - adOpenedAt;
+    watchingAdTab = false;
+    var closedEarly = pendingWindow && pendingWindow.closed;
+    pendingWindow = null;
+
+    if(elapsed < 250) return;
+
+    if(closedEarly || elapsed < REQUIRED_AD_MS){
+      setStatus('you closed the ad way too fast', 'err');
+      toast('you closed the ad way too fast', 'err');
+      return;
+    }
+
     if(!isUidReady()) return;
     var now = Date.now();
-    if(now - lastAdCountAt < 1000) return;
-    lastAdCountAt = now;
+    if(now - lastCountAt < 1000) return;
+    lastCountAt = now;
 
     var acc = getAcc(verifiedUid);
-    acc.clicks += 1;
-    while(acc.clicks >= CLICKS_PER_REWARD){
-      acc.clicks -= CLICKS_PER_REWARD;
-      acc.balanceInr += INR_PER_REWARD;
+    acc.allClicks = (Number(acc.allClicks) || 0) + 1;
+    acc.cycleClicks = (Number(acc.cycleClicks) || 0) + 1;
+    while(acc.cycleClicks >= CLICKS_PER_REWARD){
+      acc.cycleClicks -= CLICKS_PER_REWARD;
+      acc.balanceInr = (Number(acc.balanceInr) || 0) + INR_PER_REWARD;
     }
     saveAll();
     render();
-    setStatus('Successful — click counted (' + acc.clicks + '/' + CLICKS_PER_REWARD + ').', 'ok');
-    toast('Click counted: ' + acc.clicks + '/' + CLICKS_PER_REWARD, 'ok');
+    setStatus('Successful — +1 click counted.', 'ok');
+    toast('Successful! All clicks: ' + acc.allClicks, 'ok');
   }
 
   verifyBtn.addEventListener('click', function(){
@@ -326,9 +361,7 @@
 
     var iv = setInterval(function(){
       left -= 1;
-      if(left > 0){
-        setStatus('Verifying UID… ' + left + 's', 'info');
-      }
+      if(left > 0) setStatus('Verifying UID… ' + left + 's', 'info');
     }, 1000);
 
     setTimeout(function(){
@@ -345,54 +378,49 @@
 
   uidEl.addEventListener('input', function(){
     var current = uidEl.value.trim();
-    if(verifiedUid && current !== verifiedUid){
-      // Allow switching back to an already-verified UID from cookie
-      if(accounts[current] && accounts[current].verified){
-        verifiedUid = current;
-        saveAll();
-      }
+    if(verifiedUid && current !== verifiedUid && accounts[current] && accounts[current].verified){
+      verifiedUid = current;
+      saveAll();
     }
     render();
   });
 
-  // Track ad/popup triggers ONLY after UID is verified
   var origOpen = window.open;
   if(typeof origOpen === 'function'){
     window.open = function(){
       var win = origOpen.apply(this, arguments);
-      if(isUidReady()){
-        armedAdTrigger = true;
-      }
+      armAdTimer(win);
       return win;
     };
   }
 
   window.addEventListener('blur', function(){
-    if(isUidReady() && armedAdTrigger){
-      armedAdTrigger = false;
-      setTimeout(countVerifiedClick, 200);
-    }
+    if(isUidReady() && !document.hidden) armAdTimer(null);
   });
 
   document.addEventListener('visibilitychange', function(){
-    if(!document.hidden && isUidReady() && armedAdTrigger){
-      armedAdTrigger = false;
-      countVerifiedClick();
+    if(document.hidden){
+      if(isUidReady()) armAdTimer(null);
+    } else {
+      finishAdTimer();
     }
+  });
+
+  window.addEventListener('focus', function(){
+    finishAdTimer();
   });
 
   claimBtn.addEventListener('click', function(){
     if(!isUidReady()) return;
     var acc = accounts[verifiedUid];
     if(!acc || acc.balanceInr <= 0) return;
-    var text = 'GGBlueWhale UID: ' + verifiedUid + ' | Balance: ₹' + acc.balanceInr + ' | Clicks: ' + acc.clicks;
+    var text = 'GGBlueWhale UID: ' + verifiedUid + ' | Balance: ₹' + acc.balanceInr + ' | All clicks: ' + acc.allClicks;
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).catch(function(){});
     }
     toast('Copied ₹' + acc.balanceInr + ' claim info. Contact in Discord.', 'ok');
   });
 
-  // Particles
   var pWrap = document.getElementById('particles');
   var palette = ['rgba(73,232,255,.9)','rgba(180,121,255,.85)','rgba(255,207,92,.85)'];
   for(var i = 0; i < 14; i++){
