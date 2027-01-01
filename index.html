@@ -156,9 +156,32 @@
     .stage{padding:24px 12px 48px;justify-content:flex-start;}
     .panel{padding:16px;border-radius:20px;}
   }
+
+
+  #browserGuard{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,5,9,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center}
+  #browserGuard.show{display:flex}
+  .guard-card{width:100%;max-width:480px;padding:30px 24px;border:1px solid rgba(255,95,126,.55);border-radius:22px;background:linear-gradient(160deg,rgba(35,13,22,.98),rgba(10,12,19,.99));box-shadow:0 0 55px rgba(255,45,90,.2)}
+  .guard-icon{font-size:42px;margin-bottom:14px}
+  .guard-title{font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,27px);font-weight:900;color:#ff718b;line-height:1.3;margin:0 0 12px}
+  .guard-message{font-size:17px;line-height:1.5;color:#eef1f7;margin:0 0 20px}
+  .guard-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:12px;background:#fff;color:#080a10;font-weight:700;font-size:16px}
+  #browserGuard.adblock .guard-card{animation:guardPulse 1.8s ease-in-out infinite}
+  @keyframes guardPulse{0%,100%{box-shadow:0 0 24px rgba(255,45,90,.12)}50%{box-shadow:0 0 48px rgba(255,45,90,.32)}}
+  .ad-detection-bait{position:absolute!important;left:-10000px!important;top:-10000px!important;width:10px!important;height:10px!important;}
+
 </style>
 </head>
 <body>
+<div id="browserGuard" role="alertdialog" aria-modal="true" aria-live="assertive">
+  <div class="guard-card">
+    <div class="guard-icon" id="guardIcon">🛡️</div>
+    <h2 class="guard-title" id="guardTitle">BROWSER NOT SUPPORTED</h2>
+    <p class="guard-message" id="guardMessage">Please open this website in a supported browser to continue.</p>
+    <button type="button" class="guard-button" id="guardRetry">CHECK AGAIN</button>
+  </div>
+</div>
+<div class="ad-detection-bait adsbox ad-banner ad-placement">&nbsp;</div>
+
 <div class="stage">
   <div class="particles" id="particles"></div>
 
@@ -728,5 +751,72 @@
   document.getElementById('adminRefresh').addEventListener('click', loadUsers);
 })();
 </script>
+
+<script>
+(function(){
+  'use strict';
+  var guard = document.getElementById('browserGuard');
+  var title = document.getElementById('guardTitle');
+  var message = document.getElementById('guardMessage');
+  var icon = document.getElementById('guardIcon');
+  var retry = document.getElementById('guardRetry');
+  var blockedReason = '';
+
+  function showGuard(reason){
+    blockedReason = reason;
+    guard.classList.toggle('adblock', reason === 'adblock');
+    if(reason === 'brave'){
+      icon.textContent = '🚫';
+      title.textContent = 'BRAVE BROWSER NOT SUPPORTED';
+      message.textContent = 'Please open GGBlueWhale in Chrome, Edge, Firefox, or another supported browser.';
+    }else{
+      icon.textContent = '🛡️';
+      title.textContent = 'PLEASE TURN OFF YOUR AD BLOCKER';
+      message.textContent = 'An ad-blocking feature appears to be enabled. Please allow this website in your content blocker, then select CHECK AGAIN.';
+    }
+    guard.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    retry.focus();
+  }
+
+  function hideGuard(){
+    guard.classList.remove('show','adblock');
+    document.body.style.overflow = '';
+    blockedReason = '';
+  }
+
+  function detectAdBlock(){
+    var bait = document.querySelector('.ad-detection-bait');
+    if(!bait) return false;
+    var style = window.getComputedStyle(bait);
+    var rect = bait.getBoundingClientRect();
+    return style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0;
+  }
+
+  async function detectBrave(){
+    try{
+      if(navigator.brave && typeof navigator.brave.isBrave === 'function'){
+        return await navigator.brave.isBrave();
+      }
+    }catch(e){}
+    return false;
+  }
+
+  async function runChecks(){
+    hideGuard();
+    var brave = await detectBrave();
+    if(brave){ showGuard('brave'); return; }
+    if(detectAdBlock()){ showGuard('adblock'); return; }
+  }
+
+  retry.addEventListener('click',runChecks);
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded',function(){ setTimeout(runChecks,900); },{once:true});
+  }else{
+    setTimeout(runChecks,900);
+  }
+})();
+</script>
+
 </body>
 </html>
