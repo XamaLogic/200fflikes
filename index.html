@@ -111,8 +111,7 @@
   .meter__status.ok{color:var(--success);font-weight:700;}
   .meter__status.err{color:var(--danger);font-weight:700;}
 
-  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);margin-bottom:10px;}
-  .btn-test{background:rgba(73,232,255,.12);border:1px solid rgba(73,232,255,.38);color:var(--cyan);margin-bottom:12px;}
+  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);margin-bottom:12px;}
   .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);margin-top:10px;}
 
   .history{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
@@ -125,7 +124,6 @@
   .tx-item__top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;}
   .tx-code{font-family:'Orbitron';font-size:11px;color:var(--gold);word-break:break-all;}
   .tx-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);}
-  .badge-test{color:var(--cyan);font-size:11px;font-weight:700;}
   .badge-live{color:var(--success);font-size:11px;font-weight:700;}
 
   .withdraw-card{
@@ -200,7 +198,6 @@
       </div>
 
       <button type="button" class="btn btn-send" id="claimBtn" disabled>CLAIM GGBLUEWHALE INR CREDIT</button>
-      <button type="button" class="btn btn-test" id="testClaimBtn" disabled>Test Claim (Withdraw Preview)</button>
       <p class="hint" id="hint">Saved in browser cookie per GGBlueWhale UID.</p>
 
       <div class="history">
@@ -215,7 +212,7 @@
     <div class="view" id="withdrawView">
       <div class="panel__top">
         <div class="credit-pill">WITHDRAW <b id="wdAmountVal">₹10</b></div>
-        <span class="mark" id="wdModeTag">LIVE</span>
+        <span class="mark">INR</span>
       </div>
 
       <div class="withdraw-card">
@@ -259,7 +256,6 @@
   var uidEl = document.getElementById('uid');
   var verifyBtn = document.getElementById('verifyBtn');
   var claimBtn = document.getElementById('claimBtn');
-  var testClaimBtn = document.getElementById('testClaimBtn');
   var backBtn = document.getElementById('backBtn');
 
   var balanceVal = document.getElementById('balanceVal');
@@ -273,7 +269,6 @@
   var historyList = document.getElementById('historyList');
 
   var wdAmountVal = document.getElementById('wdAmountVal');
-  var wdModeTag = document.getElementById('wdModeTag');
   var wdUidVal = document.getElementById('wdUidVal');
   var wdStepVal = document.getElementById('wdStepVal');
   var wdVerifyBtn = document.getElementById('wdVerifyBtn');
@@ -282,7 +277,7 @@
   var receiptCode = document.getElementById('receiptCode');
 
   var memoryStore = {};
-  var accounts = {}; // { [uid]: { allClicks, cycleClicks, balanceInr, verified, history: [] } }
+  var accounts = {};
   var verifiedUid = '';
   var verifying = false;
   var pendingWindow = null;
@@ -292,7 +287,6 @@
 
   var withdrawSession = {
     uid: '',
-    isTest: false,
     verified: false,
     sent: false
   };
@@ -378,11 +372,8 @@
     var html = '';
     for(var i = 0; i < acc.history.length; i++){
       var tx = acc.history[i];
-      var badge = tx.isTest
-        ? '<span class="badge-test">TEST</span>'
-        : '<span class="badge-live">CLAIMED</span>';
       html += '<div class="tx-item">' +
-        '<div class="tx-item__top"><span>₹' + tx.amount + ' Credit</span>' + badge + '</div>' +
+        '<div class="tx-item__top"><span>₹' + tx.amount + ' Credit</span><span class="badge-live">CLAIMED</span></div>' +
         '<div class="tx-code">' + tx.code + '</div>' +
         '<div class="tx-meta"><span>' + tx.date + '</span><span>Screenshot sent to support</span></div>' +
       '</div>';
@@ -406,14 +397,12 @@
       accBox.classList.add('verified');
       accVal.textContent = verifiedUid;
       claimBtn.disabled = bal < INR_PER_REWARD;
-      testClaimBtn.disabled = false;
       hint.textContent = 'Saved cookie for UID. All clicks: ' + allClicks + ' | Balance: ₹' + bal + '.';
       renderHistory(acc);
     } else {
       accBox.classList.remove('verified');
       accVal.textContent = 'NOT VERIFIED';
       claimBtn.disabled = true;
-      testClaimBtn.disabled = true;
       hint.textContent = 'Enter a 20+ character GGBlueWhale UID and click Verify.';
       renderHistory(null);
     }
@@ -502,8 +491,6 @@
     if(accounts[current] && accounts[current].verified){
       verifiedUid = current;
       saveAll();
-    } else if(verifiedUid && current !== verifiedUid){
-      // Keep verifiedUid in cookie for its own stats, but don't unlock an unverified UID
     }
     render();
   });
@@ -531,21 +518,19 @@
     finishAdTimer();
   });
 
-  function openWithdraw(isTest){
+  function openWithdraw(){
     if(!isUidReady()) return;
     var acc = getAcc(verifiedUid);
-    if(!isTest && (Number(acc.balanceInr) || 0) < INR_PER_REWARD){
+    if((Number(acc.balanceInr) || 0) < INR_PER_REWARD){
       toast('Need ₹10 balance (35 ads) to claim.', 'err');
       return;
     }
     withdrawSession = {
       uid: verifiedUid,
-      isTest: Boolean(isTest),
       verified: false,
       sent: false
     };
     wdAmountVal.textContent = '₹' + INR_PER_REWARD;
-    wdModeTag.textContent = isTest ? 'TEST' : 'LIVE';
     wdUidVal.textContent = verifiedUid;
     wdStepVal.textContent = 'Ready to Verify';
     wdVerifyBtn.disabled = false;
@@ -557,8 +542,7 @@
     withdrawView.classList.add('active');
   }
 
-  claimBtn.addEventListener('click', function(){ openWithdraw(false); });
-  testClaimBtn.addEventListener('click', function(){ openWithdraw(true); });
+  claimBtn.addEventListener('click', openWithdraw);
 
   wdVerifyBtn.addEventListener('click', function(){
     if(withdrawSession.verified) return;
@@ -572,30 +556,27 @@
     }, 900);
   });
 
-  function genTxnCode(isTest){
+  function genTxnCode(){
     var rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(2, 8);
     var ts = Date.now().toString(36).toUpperCase().slice(-5);
-    return (isTest ? 'TEST-' : 'GGBW-') + ts + '-' + rand;
+    return 'GGBW-' + ts + '-' + rand;
   }
 
   wdSendBtn.addEventListener('click', function(){
     if(!withdrawSession.verified || withdrawSession.sent) return;
     var acc = getAcc(withdrawSession.uid);
 
-    if(!withdrawSession.isTest){
-      if((Number(acc.balanceInr) || 0) < INR_PER_REWARD){
-        toast('Insufficient balance.', 'err');
-        return;
-      }
-      acc.balanceInr = (Number(acc.balanceInr) || 0) - INR_PER_REWARD;
+    if((Number(acc.balanceInr) || 0) < INR_PER_REWARD){
+      toast('Insufficient balance.', 'err');
+      return;
     }
+    acc.balanceInr = (Number(acc.balanceInr) || 0) - INR_PER_REWARD;
 
-    var code = genTxnCode(withdrawSession.isTest);
+    var code = genTxnCode();
     var nowStr = new Date().toLocaleString();
     acc.history.unshift({
       code: code,
       amount: INR_PER_REWARD,
-      isTest: withdrawSession.isTest,
       date: nowStr
     });
     if(acc.history.length > 25) acc.history.length = 25;
