@@ -64,11 +64,14 @@
   }
 
   .panel{
-    width:100%;max-width:420px;border-radius:24px;
+    width:100%;max-width:440px;border-radius:24px;
     background:linear-gradient(165deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
     border:1px solid var(--border);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
     box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09);padding:20px;
   }
+
+  .view{display:none;}
+  .view.active{display:block;}
 
   .panel__top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
   .credit-pill{display:flex;align-items:center;gap:8px;background:#f2f3f5;border:1px solid rgba(255,255,255,.4);color:#0a0a0c;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;}
@@ -81,7 +84,7 @@
     margin-bottom:14px;font-size:13px;
   }
   .acc-box span{color:var(--dim);}
-  .acc-box b{color:#ffffff;font-family:'Orbitron';font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px;}
+  .acc-box b{color:#ffffff;font-family:'Orbitron';font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;}
   .acc-box.verified{border-color:rgba(73,243,166,.45);}
   .acc-box.verified b{color:var(--success);}
 
@@ -108,8 +111,41 @@
   .meter__status.ok{color:var(--success);font-weight:700;}
   .meter__status.err{color:var(--danger);font-weight:700;}
 
-  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);}
-  .hint{font-size:13px;color:var(--dim);text-align:center;margin:12px 0 0;line-height:1.45;}
+  .btn-send{background:linear-gradient(135deg,#2c2f36,#0a0b0d);border:1px solid rgba(255,255,255,.3);margin-bottom:10px;}
+  .btn-test{background:rgba(73,232,255,.12);border:1px solid rgba(73,232,255,.38);color:var(--cyan);margin-bottom:12px;}
+  .btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);margin-top:10px;}
+
+  .history{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+  .history__title{font-family:'Orbitron';font-size:12px;letter-spacing:.06em;color:var(--dim);margin:0 0 10px;}
+  .history__list{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;}
+  .tx-item{
+    padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--border);
+    display:flex;flex-direction:column;gap:4px;font-size:13px;
+  }
+  .tx-item__top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;}
+  .tx-code{font-family:'Orbitron';font-size:11px;color:var(--gold);word-break:break-all;}
+  .tx-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);}
+  .badge-test{color:var(--cyan);font-size:11px;font-weight:700;}
+  .badge-live{color:var(--success);font-size:11px;font-weight:700;}
+
+  .withdraw-card{
+    padding:14px;border-radius:16px;background:rgba(0,0,0,.32);border:1px solid var(--border);margin-bottom:14px;
+  }
+  .withdraw-line{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:8px;}
+  .withdraw-line:last-child{margin-bottom:0;}
+  .withdraw-line span{color:var(--dim);}
+  .withdraw-line b{color:#ffffff;font-family:'Orbitron';font-size:12px;text-align:right;word-break:break-all;}
+
+  .receipt{
+    margin-top:14px;padding:16px;border-radius:16px;
+    background:rgba(73,243,166,.08);border:1px solid rgba(73,243,166,.45);
+    text-align:center;display:none;
+  }
+  .receipt.show{display:block;}
+  .receipt__code{font-family:'Orbitron';font-size:16px;color:var(--gold);margin:8px 0;word-break:break-all;}
+  .receipt__warn{color:#ffffff;font-weight:700;font-size:13px;line-height:1.45;margin:8px 0 0;}
+
+  .hint{font-size:13px;color:var(--dim);text-align:center;margin:10px 0 0;line-height:1.45;}
   .footer-note{margin-top:22px;color:#ffffff;font-size:13px;font-weight:700;letter-spacing:.04em;text-align:center;}
 
   .toast-stack{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none;}
@@ -131,37 +167,74 @@
   <h1 class="brand">GET FREE GGBLUEWHALE CREDIT TO BUY LIKES</h1>
 
   <div class="panel">
-    <div class="panel__top">
-      <div class="credit-pill">BALANCE <b id="balanceVal">₹0</b></div>
-      <span class="mark">50 = ₹10</span>
-    </div>
-
-    <div class="acc-box" id="accBox">
-      <span>ACC</span>
-      <b id="accVal">NOT VERIFIED</b>
-    </div>
-
-    <div class="uid-row">
-      <label for="uid">ENTER YOUR GGBLUEWHALE UID (20+ CHARS)</label>
-      <input type="text" id="uid" placeholder="e.g. 1SB8FnrVesTRBssKs2TxBbIcNUE2" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </div>
-
-    <button type="button" class="btn btn-verify" id="verifyBtn">Verify</button>
-
-    <div class="meter">
-      <div class="meter__row">
-        <span>Next ₹10 progress</span>
-        <b id="clickProgress">0 / 50</b>
+    <!-- MAIN VIEW -->
+    <div class="view active" id="mainView">
+      <div class="panel__top">
+        <div class="credit-pill">BALANCE <b id="balanceVal">₹0</b></div>
+        <span class="mark">35 = ₹10</span>
       </div>
-      <div class="meter__bar"><i id="clickBar"></i></div>
-      <div class="meter__meta">
-        <span>All clicks: <b id="allClicksVal">0</b></span>
+
+      <div class="acc-box" id="accBox">
+        <span>ACC</span>
+        <b id="accVal">NOT VERIFIED</b>
       </div>
-      <div class="meter__status" id="statusText">Verify your UID first to start counting clicks.</div>
+
+      <div class="uid-row">
+        <label for="uid">ENTER YOUR GGBLUEWHALE UID (20+ CHARS)</label>
+        <input type="text" id="uid" placeholder="e.g. 1SB8FnrVesTRBssKs2TxBbIcNUE2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <button type="button" class="btn btn-verify" id="verifyBtn">Verify</button>
+
+      <div class="meter">
+        <div class="meter__row">
+          <span>Next ₹10 progress</span>
+          <b id="clickProgress">0 / 35</b>
+        </div>
+        <div class="meter__bar"><i id="clickBar"></i></div>
+        <div class="meter__meta">
+          <span>All clicks: <b id="allClicksVal">0</b></span>
+          <span>Saved per UID</span>
+        </div>
+        <div class="meter__status" id="statusText">Verify your UID first to start counting clicks.</div>
+      </div>
+
+      <button type="button" class="btn btn-send" id="claimBtn" disabled>CLAIM GGBLUEWHALE INR CREDIT</button>
+      <button type="button" class="btn btn-test" id="testClaimBtn" disabled>Test Claim (Withdraw Preview)</button>
+      <p class="hint" id="hint">Saved in browser cookie per GGBlueWhale UID.</p>
+
+      <div class="history">
+        <div class="history__title">TRANSACTION HISTORY</div>
+        <div class="history__list" id="historyList">
+          <div class="tx-item"><span class="tx-meta">No transactions yet for this UID.</span></div>
+        </div>
+      </div>
     </div>
 
-    <button type="button" class="btn btn-send" id="claimBtn" disabled>CLAIM GGBLUEWHALE INR CREDIT</button>
-    <p class="hint" id="hint">Saved in browser cookie once verified.</p>
+    <!-- WITHDRAW PAGE (SAME FILE) -->
+    <div class="view" id="withdrawView">
+      <div class="panel__top">
+        <div class="credit-pill">WITHDRAW <b id="wdAmountVal">₹10</b></div>
+        <span class="mark" id="wdModeTag">LIVE</span>
+      </div>
+
+      <div class="withdraw-card">
+        <div class="withdraw-line"><span>GGBlueWhale UID</span><b id="wdUidVal">-</b></div>
+        <div class="withdraw-line"><span>Credit Amount</span><b>10 INR Credit</b></div>
+        <div class="withdraw-line"><span>Status</span><b id="wdStepVal">Ready to Verify</b></div>
+      </div>
+
+      <button type="button" class="btn btn-verify" id="wdVerifyBtn">Verify</button>
+      <button type="button" class="btn btn-send" id="wdSendBtn" disabled>Send 10 INR Credit</button>
+
+      <div class="receipt" id="receiptBox">
+        <div style="font-weight:700;color:var(--success);">10 INR CREDIT GENERATED</div>
+        <div class="receipt__code" id="receiptCode">-</div>
+        <div class="receipt__warn">TAKE A SCREENSHOT OF THIS AND SEND IT IN SUPPORT TO CLAIM YOUR CREDIT</div>
+      </div>
+
+      <button type="button" class="btn btn-ghost" id="backBtn">Back to Dashboard</button>
+    </div>
   </div>
 
   <p class="footer-note">CONTACT IN DISCORD TO CLAIM YOUR BALANCE</p>
@@ -176,13 +249,19 @@
   var MIN_UID_LEN = 20;
   var VERIFY_MS = 5000;
   var REQUIRED_AD_MS = 5000;
-  var CLICKS_PER_REWARD = 50;
+  var CLICKS_PER_REWARD = 35;
   var INR_PER_REWARD = 10;
   var COOKIE_NAME = 'ggbw_acc_data';
+
+  var mainView = document.getElementById('mainView');
+  var withdrawView = document.getElementById('withdrawView');
 
   var uidEl = document.getElementById('uid');
   var verifyBtn = document.getElementById('verifyBtn');
   var claimBtn = document.getElementById('claimBtn');
+  var testClaimBtn = document.getElementById('testClaimBtn');
+  var backBtn = document.getElementById('backBtn');
+
   var balanceVal = document.getElementById('balanceVal');
   var accBox = document.getElementById('accBox');
   var accVal = document.getElementById('accVal');
@@ -191,15 +270,32 @@
   var allClicksVal = document.getElementById('allClicksVal');
   var statusText = document.getElementById('statusText');
   var hint = document.getElementById('hint');
+  var historyList = document.getElementById('historyList');
+
+  var wdAmountVal = document.getElementById('wdAmountVal');
+  var wdModeTag = document.getElementById('wdModeTag');
+  var wdUidVal = document.getElementById('wdUidVal');
+  var wdStepVal = document.getElementById('wdStepVal');
+  var wdVerifyBtn = document.getElementById('wdVerifyBtn');
+  var wdSendBtn = document.getElementById('wdSendBtn');
+  var receiptBox = document.getElementById('receiptBox');
+  var receiptCode = document.getElementById('receiptCode');
 
   var memoryStore = {};
-  var accounts = {}; // { [uid]: { allClicks, cycleClicks, balanceInr, verified } }
+  var accounts = {}; // { [uid]: { allClicks, cycleClicks, balanceInr, verified, history: [] } }
   var verifiedUid = '';
   var verifying = false;
   var pendingWindow = null;
   var adOpenedAt = 0;
   var watchingAdTab = false;
   var lastCountAt = 0;
+
+  var withdrawSession = {
+    uid: '',
+    isTest: false,
+    verified: false,
+    sent: false
+  };
 
   function readCookieJson(){
     try{
@@ -250,8 +346,9 @@
 
   function getAcc(uid){
     if(!accounts[uid]){
-      accounts[uid] = { allClicks: 0, cycleClicks: 0, balanceInr: 0, verified: true };
+      accounts[uid] = { allClicks: 0, cycleClicks: 0, balanceInr: 0, verified: true, history: [] };
     }
+    if(!Array.isArray(accounts[uid].history)) accounts[uid].history = [];
     return accounts[uid];
   }
 
@@ -273,6 +370,26 @@
     return Boolean(verifiedUid && uid === verifiedUid && accounts[verifiedUid] && accounts[verifiedUid].verified);
   }
 
+  function renderHistory(acc){
+    if(!acc || !acc.history || acc.history.length === 0){
+      historyList.innerHTML = '<div class="tx-item"><span class="tx-meta">No transactions yet for this UID.</span></div>';
+      return;
+    }
+    var html = '';
+    for(var i = 0; i < acc.history.length; i++){
+      var tx = acc.history[i];
+      var badge = tx.isTest
+        ? '<span class="badge-test">TEST</span>'
+        : '<span class="badge-live">CLAIMED</span>';
+      html += '<div class="tx-item">' +
+        '<div class="tx-item__top"><span>₹' + tx.amount + ' Credit</span>' + badge + '</div>' +
+        '<div class="tx-code">' + tx.code + '</div>' +
+        '<div class="tx-meta"><span>' + tx.date + '</span><span>Screenshot sent to support</span></div>' +
+      '</div>';
+    }
+    historyList.innerHTML = html;
+  }
+
   function render(){
     var ready = isUidReady();
     var acc = ready ? accounts[verifiedUid] : null;
@@ -288,13 +405,17 @@
     if(ready){
       accBox.classList.add('verified');
       accVal.textContent = verifiedUid;
-      claimBtn.disabled = bal <= 0;
-      hint.textContent = 'Verified cookie active. All clicks: ' + allClicks + ' | Balance: ₹' + bal + '.';
+      claimBtn.disabled = bal < INR_PER_REWARD;
+      testClaimBtn.disabled = false;
+      hint.textContent = 'Saved cookie for UID. All clicks: ' + allClicks + ' | Balance: ₹' + bal + '.';
+      renderHistory(acc);
     } else {
       accBox.classList.remove('verified');
       accVal.textContent = 'NOT VERIFIED';
       claimBtn.disabled = true;
+      testClaimBtn.disabled = true;
       hint.textContent = 'Enter a 20+ character GGBlueWhale UID and click Verify.';
+      renderHistory(null);
     }
     verifyBtn.disabled = verifying;
   }
@@ -378,9 +499,11 @@
 
   uidEl.addEventListener('input', function(){
     var current = uidEl.value.trim();
-    if(verifiedUid && current !== verifiedUid && accounts[current] && accounts[current].verified){
+    if(accounts[current] && accounts[current].verified){
       verifiedUid = current;
       saveAll();
+    } else if(verifiedUid && current !== verifiedUid){
+      // Keep verifiedUid in cookie for its own stats, but don't unlock an unverified UID
     }
     render();
   });
@@ -397,7 +520,6 @@
   window.addEventListener('blur', function(){
     if(isUidReady() && !document.hidden) armAdTimer(null);
   });
-
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){
       if(isUidReady()) armAdTimer(null);
@@ -405,20 +527,92 @@
       finishAdTimer();
     }
   });
-
   window.addEventListener('focus', function(){
     finishAdTimer();
   });
 
-  claimBtn.addEventListener('click', function(){
+  function openWithdraw(isTest){
     if(!isUidReady()) return;
-    var acc = accounts[verifiedUid];
-    if(!acc || acc.balanceInr <= 0) return;
-    var text = 'GGBlueWhale UID: ' + verifiedUid + ' | Balance: ₹' + acc.balanceInr + ' | All clicks: ' + acc.allClicks;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).catch(function(){});
+    var acc = getAcc(verifiedUid);
+    if(!isTest && (Number(acc.balanceInr) || 0) < INR_PER_REWARD){
+      toast('Need ₹10 balance (35 ads) to claim.', 'err');
+      return;
     }
-    toast('Copied ₹' + acc.balanceInr + ' claim info. Contact in Discord.', 'ok');
+    withdrawSession = {
+      uid: verifiedUid,
+      isTest: Boolean(isTest),
+      verified: false,
+      sent: false
+    };
+    wdAmountVal.textContent = '₹' + INR_PER_REWARD;
+    wdModeTag.textContent = isTest ? 'TEST' : 'LIVE';
+    wdUidVal.textContent = verifiedUid;
+    wdStepVal.textContent = 'Ready to Verify';
+    wdVerifyBtn.disabled = false;
+    wdSendBtn.disabled = true;
+    receiptBox.classList.remove('show');
+    receiptCode.textContent = '-';
+
+    mainView.classList.remove('active');
+    withdrawView.classList.add('active');
+  }
+
+  claimBtn.addEventListener('click', function(){ openWithdraw(false); });
+  testClaimBtn.addEventListener('click', function(){ openWithdraw(true); });
+
+  wdVerifyBtn.addEventListener('click', function(){
+    if(withdrawSession.verified) return;
+    wdVerifyBtn.disabled = true;
+    wdStepVal.textContent = 'Verifying…';
+    setTimeout(function(){
+      withdrawSession.verified = true;
+      wdStepVal.textContent = 'Verified';
+      wdSendBtn.disabled = false;
+      toast('Withdraw verified.', 'ok');
+    }, 900);
+  });
+
+  function genTxnCode(isTest){
+    var rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(2, 8);
+    var ts = Date.now().toString(36).toUpperCase().slice(-5);
+    return (isTest ? 'TEST-' : 'GGBW-') + ts + '-' + rand;
+  }
+
+  wdSendBtn.addEventListener('click', function(){
+    if(!withdrawSession.verified || withdrawSession.sent) return;
+    var acc = getAcc(withdrawSession.uid);
+
+    if(!withdrawSession.isTest){
+      if((Number(acc.balanceInr) || 0) < INR_PER_REWARD){
+        toast('Insufficient balance.', 'err');
+        return;
+      }
+      acc.balanceInr = (Number(acc.balanceInr) || 0) - INR_PER_REWARD;
+    }
+
+    var code = genTxnCode(withdrawSession.isTest);
+    var nowStr = new Date().toLocaleString();
+    acc.history.unshift({
+      code: code,
+      amount: INR_PER_REWARD,
+      isTest: withdrawSession.isTest,
+      date: nowStr
+    });
+    if(acc.history.length > 25) acc.history.length = 25;
+
+    saveAll();
+    withdrawSession.sent = true;
+    wdSendBtn.disabled = true;
+    wdStepVal.textContent = 'Sent';
+    receiptCode.textContent = code;
+    receiptBox.classList.add('show');
+    toast('Transaction code created: ' + code, 'ok');
+  });
+
+  backBtn.addEventListener('click', function(){
+    withdrawView.classList.remove('active');
+    mainView.classList.add('active');
+    render();
   });
 
   var pWrap = document.getElementById('particles');
