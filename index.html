@@ -158,26 +158,66 @@
   }
 
 
-  #browserGuard{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,5,9,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center}
-  #browserGuard.show{display:flex}
-  .guard-card{width:100%;max-width:480px;padding:30px 24px;border:1px solid rgba(255,95,126,.55);border-radius:22px;background:linear-gradient(160deg,rgba(35,13,22,.98),rgba(10,12,19,.99));box-shadow:0 0 55px rgba(255,45,90,.2)}
-  .guard-icon{font-size:42px;margin-bottom:14px}
-  .guard-title{font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,27px);font-weight:900;color:#ff718b;line-height:1.3;margin:0 0 12px}
-  .guard-message{font-size:17px;line-height:1.5;color:#eef1f7;margin:0 0 20px}
-  .guard-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:12px;background:#fff;color:#080a10;font-weight:700;font-size:16px}
-  #browserGuard.adblock .guard-card{animation:guardPulse 1.8s ease-in-out infinite}
-  @keyframes guardPulse{0%,100%{box-shadow:0 0 24px rgba(255,45,90,.12)}50%{box-shadow:0 0 48px rgba(255,45,90,.32)}}
+  #browserGuard{position:fixed;inset:0;z-index:1000000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,10,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left;overflow-y:auto}
+  #browserGuard.show{display:flex;animation:guardFadeIn .28s ease both}
+  #browserGuard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;background:linear-gradient(rgba(73,232,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(73,232,255,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+  .guard-card{position:relative;width:100%;max-width:570px;overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:linear-gradient(145deg,rgba(19,24,35,.99),rgba(7,10,17,.99) 72%);box-shadow:0 30px 100px rgba(0,0,0,.65),0 0 55px rgba(73,232,255,.08);animation:guardEnter .48s cubic-bezier(.2,.8,.2,1) both}
+  .guard-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 4px);opacity:.35}
+  .guard-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 17px;border-bottom:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;color:#aab7c9}
+  .guard-brand{display:flex;align-items:center;gap:9px;color:#eef1f7}
+  .guard-mark{width:8px;height:8px;border-radius:2px;background:#49e8ff;box-shadow:0 0 12px #49e8ff;transform:rotate(45deg)}
+  .guard-state{color:#ff718b}
+  .guard-media{position:relative;height:clamp(150px,32vw,225px);overflow:hidden;background:#080b12;border-bottom:1px solid rgba(255,255,255,.1)}
+  .guard-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.78) brightness(.72);animation:guardImageIn .7s ease both}
+  .guard-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,14,.35),transparent 55%),linear-gradient(0deg,rgba(5,8,14,.72),transparent 65%);pointer-events:none}
+  .guard-media-label{position:absolute;z-index:1;left:17px;bottom:13px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;color:#dce8f5;text-transform:uppercase}
+  .guard-content{position:relative;z-index:1;padding:23px 25px 25px}
+  .guard-kicker{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:#ff718b;margin:0 0 10px}
+  .guard-title{font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,29px);font-weight:900;letter-spacing:-.035em;color:#f4f7fb;line-height:1.22;margin:0 0 11px;text-transform:uppercase}
+  .guard-message{max-width:470px;font-size:17px;line-height:1.48;color:#aeb9c9;margin:0 0 19px}
+  .guard-meta{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:0 0 19px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(0,0,0,.2);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.04em;color:#91a0b3}
+  .guard-meta i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#ff718b;box-shadow:0 0 10px rgba(255,113,139,.7)}
+  .guard-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .guard-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 19px;border:1px solid rgba(73,232,255,.5);border-radius:8px;background:linear-gradient(110deg,#dffaff,#8ceeff);color:#071017;font-family:'DM Mono',monospace;font-weight:700;font-size:11px;letter-spacing:.1em;box-shadow:0 0 24px rgba(73,232,255,.12);transition:transform .2s ease,box-shadow .2s ease}
+  .guard-button:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(73,232,255,.2)}
+  .guard-foot{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:#657286}
+  #browserGuard.adblock .guard-card{border-color:rgba(255,95,126,.38)}
+  #browserGuard.adblock .guard-mark{background:#ff718b;box-shadow:0 0 12px #ff718b}
+  #browserGuard.adblock .guard-button{border-color:rgba(255,113,139,.55);background:linear-gradient(110deg,#ffe6eb,#ff9aad)}
+  #browserGuard.brave .guard-state{color:#ffcf5c}
+  #browserGuard.brave .guard-mark{background:#ffcf5c;box-shadow:0 0 12px #ffcf5c}
+  #browserGuard.brave .guard-kicker{color:#ffcf5c}
+  #browserGuard.brave .guard-meta i{background:#ffcf5c;box-shadow:0 0 10px rgba(255,207,92,.7)}
+  @keyframes guardFadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes guardEnter{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+  @keyframes guardImageIn{from{transform:scale(1.07);opacity:.45}to{transform:scale(1);opacity:1}}
+  @media(max-width:480px){.guard-content{padding:20px 18px}.guard-top{padding:12px 14px}.guard-media{height:165px}.guard-actions{align-items:stretch}.guard-button{width:100%}}
+  @media(prefers-reduced-motion:reduce){#browserGuard.show,.guard-card,.guard-media img{animation:none!important}.guard-button{transition:none}}
   .ad-detection-bait{position:absolute!important;left:-10000px!important;top:-10000px!important;width:10px!important;height:10px!important;}
 
 </style>
 </head>
 <body>
-<div id="browserGuard" role="alertdialog" aria-modal="true" aria-live="assertive">
+<div id="browserGuard" role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="guardTitle" aria-describedby="guardMessage">
   <div class="guard-card">
-    <div class="guard-icon" id="guardIcon">🛡️</div>
-    <h2 class="guard-title" id="guardTitle">BROWSER NOT SUPPORTED</h2>
-    <p class="guard-message" id="guardMessage">Please open this website in a supported browser to continue.</p>
-    <button type="button" class="guard-button" id="guardRetry">CHECK AGAIN</button>
+    <div class="guard-top">
+      <div class="guard-brand"><span class="guard-mark"></span><span>GGBLUEWHALE / ACCESS CONTROL</span></div>
+      <span class="guard-state" id="guardState">ACCESS BLOCKED</span>
+    </div>
+    <div class="guard-media">
+      <img src="https://blog.quindorian.org/wp-content/uploads/2016/06/maxresdefault1.jpg" alt="Access restriction visual" referrerpolicy="no-referrer">
+      <span class="guard-media-label">SYSTEM NOTICE // 01</span>
+    </div>
+    <div class="guard-content">
+      <p class="guard-kicker" id="guardKicker">CONTENT FILTER DETECTED</p>
+      <h2 class="guard-title" id="guardTitle">PLEASE DISABLE YOUR AD BLOCKER</h2>
+      <p class="guard-message" id="guardMessage">An ad-blocking feature appears to be preventing this page from loading its required advertising resources. Allow this site in your content blocker, then run the check again.</p>
+      <div class="guard-meta"><i></i><span id="guardMeta">REQUEST STATUS: BLOCKED BY CLIENT FILTER</span></div>
+      <div class="guard-actions">
+        <button type="button" class="guard-button" id="guardRetry">RUN CHECK AGAIN</button>
+        <span class="guard-foot">GGBW SECURITY GATE / CLIENT CHECK</span>
+      </div>
+    </div>
   </div>
 </div>
 <div class="ad-detection-bait adsbox ad-banner ad-placement">&nbsp;</div>
@@ -758,21 +798,28 @@
   var guard = document.getElementById('browserGuard');
   var title = document.getElementById('guardTitle');
   var message = document.getElementById('guardMessage');
-  var icon = document.getElementById('guardIcon');
+  var state = document.getElementById('guardState');
+  var kicker = document.getElementById('guardKicker');
+  var meta = document.getElementById('guardMeta');
   var retry = document.getElementById('guardRetry');
   var blockedReason = '';
 
   function showGuard(reason){
     blockedReason = reason;
     guard.classList.toggle('adblock', reason === 'adblock');
+    guard.classList.toggle('brave', reason === 'brave');
     if(reason === 'brave'){
-      icon.textContent = '🚫';
-      title.textContent = 'BRAVE BROWSER NOT SUPPORTED';
-      message.textContent = 'Please open GGBlueWhale in Chrome, Edge, Firefox, or another supported browser.';
+      state.textContent = 'BROWSER RESTRICTED';
+      kicker.textContent = 'UNSUPPORTED BROWSER DETECTED';
+      title.textContent = 'BRAVE BROWSER IS NOT SUPPORTED';
+      message.textContent = 'GGBlueWhale could not verify this browser as supported. Open the site in another browser to continue.';
+      meta.textContent = 'BROWSER STATUS: BRAVE DETECTED';
     }else{
-      icon.textContent = '🛡️';
-      title.textContent = 'PLEASE TURN OFF YOUR AD BLOCKER';
-      message.textContent = 'An ad-blocking feature appears to be enabled. Please allow this website in your content blocker, then select CHECK AGAIN.';
+      state.textContent = 'ACCESS BLOCKED';
+      kicker.textContent = 'CONTENT FILTER DETECTED';
+      title.textContent = 'PLEASE DISABLE YOUR AD BLOCKER';
+      message.textContent = 'An ad-blocking feature appears to be preventing this page from loading its required advertising resources. Allow this site in your content blocker, then run the check again.';
+      meta.textContent = 'REQUEST STATUS: BLOCKED BY CLIENT FILTER';
     }
     guard.classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -780,7 +827,7 @@
   }
 
   function hideGuard(){
-    guard.classList.remove('show','adblock');
+    guard.classList.remove('show','adblock','brave');
     document.body.style.overflow = '';
     blockedReason = '';
   }
