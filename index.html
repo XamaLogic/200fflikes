@@ -239,6 +239,29 @@
 
 <div class="toast-stack" id="toastStack"></div>
 
+<!-- SHIFT x10 ADMIN MODAL -->
+<div id="adminModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,3,6,.86);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:520px;max-height:85dvh;overflow:auto;background:#111520;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px;color:#eef1f7;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <b style="font-family:Orbitron,sans-serif;font-size:13px;">ADMIN</b>
+      <button type="button" id="adminClose" style="background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;">Close</button>
+    </div>
+
+    <div id="adminGate" style="display:flex;gap:8px;">
+      <input id="adminCodeInput" type="password" inputmode="numeric" placeholder="Enter code" style="flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;color:#fff;">
+      <button type="button" id="adminUnlock" style="background:#fff;color:#0a0a0c;border:none;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;">Unlock</button>
+    </div>
+
+    <div id="adminPanel" style="display:none;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;">
+        <span>Total users: <b id="adminTotalUsers">0</b></span>
+        <button type="button" id="adminRefresh" style="background:rgba(73,232,255,.16);color:#49e8ff;border:1px solid rgba(73,232,255,.35);border-radius:10px;padding:6px 12px;cursor:pointer;">Refresh</button>
+      </div>
+      <div id="adminRows" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
@@ -285,11 +308,7 @@
   var watchingAdTab = false;
   var lastCountAt = 0;
 
-  var withdrawSession = {
-    uid: '',
-    verified: false,
-    sent: false
-  };
+  var withdrawSession = { uid: '', verified: false, sent: false };
 
   function readCookieJson(){
     try{
@@ -336,6 +355,16 @@
     memoryStore.data = payload;
     writeCookieJson(payload);
     try{ localStorage.setItem(COOKIE_NAME, JSON.stringify(payload)); }catch(e){}
+
+    if(typeof window.syncUserProgress === 'function'){
+      var acc = verifiedUid && accounts[verifiedUid] ? accounts[verifiedUid] : null;
+      window.syncUserProgress({
+        uid: verifiedUid,
+        allClicks: acc ? (Number(acc.allClicks) || 0) : 0,
+        cycleClicks: acc ? (Number(acc.cycleClicks) || 0) : 0,
+        balanceInr: acc ? (Number(acc.balanceInr) || 0) : 0
+      });
+    }
   }
 
   function getAcc(uid){
@@ -525,11 +554,7 @@
       toast('Need ₹10 balance (35 ads) to claim.', 'err');
       return;
     }
-    withdrawSession = {
-      uid: verifiedUid,
-      verified: false,
-      sent: false
-    };
+    withdrawSession = { uid: verifiedUid, verified: false, sent: false };
     wdAmountVal.textContent = '₹' + INR_PER_REWARD;
     wdUidVal.textContent = verifiedUid;
     wdStepVal.textContent = 'Ready to Verify';
@@ -565,7 +590,6 @@
   wdSendBtn.addEventListener('click', function(){
     if(!withdrawSession.verified || withdrawSession.sent) return;
     var acc = getAcc(withdrawSession.uid);
-
     if((Number(acc.balanceInr) || 0) < INR_PER_REWARD){
       toast('Insufficient balance.', 'err');
       return;
@@ -574,11 +598,7 @@
 
     var code = genTxnCode();
     var nowStr = new Date().toLocaleString();
-    acc.history.unshift({
-      code: code,
-      amount: INR_PER_REWARD,
-      date: nowStr
-    });
+    acc.history.unshift({ code: code, amount: INR_PER_REWARD, date: nowStr });
     if(acc.history.length > 25) acc.history.length = 25;
 
     saveAll();
@@ -612,6 +632,98 @@
 
   loadAll();
   render();
+})();
+
+(function(){
+  var ADMIN_CODE = '9422';
+  var ADMIN_API_URL = ''; // e.g. 'https://ggbw-admin.your-subdomain.workers.dev'
+
+  var shiftTaps = 0;
+  var shiftTimer = null;
+  var adminToken = '';
+
+  var modal = document.getElementById('adminModal');
+  var gate = document.getElementById('adminGate');
+  var panel = document.getElementById('adminPanel');
+  var codeInput = document.getElementById('adminCodeInput');
+  var rowsEl = document.getElementById('adminRows');
+  var totalEl = document.getElementById('adminTotalUsers');
+
+  function getDeviceId(){
+    try{
+      var id = localStorage.getItem('ggbw_dev_id');
+      if(!id){
+        id = 'dev_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('ggbw_dev_id', id);
+      }
+      return id;
+    }catch(e){ return 'dev_temp'; }
+  }
+
+  window.syncUserProgress = function(payload){
+    if(!ADMIN_API_URL) return;
+    fetch(ADMIN_API_URL + '/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: getDeviceId(),
+        device: navigator.userAgent,
+        uid: payload.uid || '',
+        allClicks: payload.allClicks || 0,
+        cycleClicks: payload.cycleClicks || 0,
+        balanceInr: payload.balanceInr || 0,
+        updatedAt: Date.now()
+      })
+    }).catch(function(){});
+  };
+
+  window.addEventListener('keydown', function(e){
+    if(e.key !== 'Shift' || e.repeat) return;
+    shiftTaps += 1;
+    clearTimeout(shiftTimer);
+    shiftTimer = setTimeout(function(){ shiftTaps = 0; }, 2500);
+    if(shiftTaps >= 10){
+      shiftTaps = 0;
+      modal.style.display = 'flex';
+      codeInput.value = '';
+      codeInput.focus();
+    }
+  });
+
+  document.getElementById('adminClose').addEventListener('click', function(){
+    modal.style.display = 'none';
+  });
+
+  async function loadUsers(){
+    if(!ADMIN_API_URL){
+      rowsEl.innerHTML = '<div style="color:#9aa4b4;">Set ADMIN_API_URL to your Worker URL to view all users.</div>';
+      return;
+    }
+    rowsEl.innerHTML = '<div style="color:#49e8ff;">Loading…</div>';
+    var res = await fetch(ADMIN_API_URL + '/users', {
+      headers: { 'Authorization': 'Bearer ' + adminToken }
+    });
+    var data = await res.json();
+    var users = Array.isArray(data.users) ? data.users : [];
+    totalEl.textContent = String(users.length);
+    rowsEl.innerHTML = users.map(function(u){
+      return '<div style="padding:10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);">' +
+        '<div><b>UID:</b> ' + (u.uid || 'unverified') + ' | <b>₹' + (u.balanceInr || 0) + '</b></div>' +
+        '<div style="color:#9aa4b4;">Clicks: ' + (u.allClicks || 0) + ' (' + (u.cycleClicks || 0) + '/35)</div>' +
+        '<div style="color:#9aa4b4;word-break:break-all;">Device: ' + (u.device || u.deviceId || 'unknown') + '</div>' +
+      '</div>';
+    }).join('') || '<div style="color:#9aa4b4;">No users yet.</div>';
+  }
+
+  document.getElementById('adminUnlock').addEventListener('click', function(){
+    if(codeInput.value.trim() !== ADMIN_CODE) return;
+    adminToken = ADMIN_CODE;
+    gate.style.display = 'none';
+    panel.style.display = 'block';
+    loadUsers();
+  });
+
+  document.getElementById('adminRefresh').addEventListener('click', loadUsers);
 })();
 </script>
 </body>
