@@ -201,12 +201,12 @@
 <div id="browserGuard" role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="guardTitle" aria-describedby="guardMessage">
   <div class="guard-card">
     <div class="guard-top">
-      <div class="guard-brand"><span class="guard-mark"></span><span>GGBLUEWHALE / ACCESS CONTROL</span></div>
+      <div class="guard-brand"><span class="guard-mark"></span><span>GGBlueWhale</span></div>
       <span class="guard-state" id="guardState">ACCESS BLOCKED</span>
     </div>
     <div class="guard-media">
-      <img src="https://blog.quindorian.org/wp-content/uploads/2016/06/maxresdefault1.jpg" alt="Access restriction visual" referrerpolicy="no-referrer">
-      <span class="guard-media-label">SYSTEM NOTICE // 01</span>
+      <img id="guardImage" src="https://blog.quindorian.org/wp-content/uploads/2016/06/maxresdefault1.jpg" alt="Ad blocker notice" referrerpolicy="no-referrer">
+      <span class="guard-media-label" id="guardMediaLabel">PLEASE READ</span>
     </div>
     <div class="guard-content">
       <p class="guard-kicker" id="guardKicker">CONTENT FILTER DETECTED</p>
@@ -215,7 +215,7 @@
       <div class="guard-meta"><i></i><span id="guardMeta">REQUEST STATUS: BLOCKED BY CLIENT FILTER</span></div>
       <div class="guard-actions">
         <button type="button" class="guard-button" id="guardRetry">RUN CHECK AGAIN</button>
-        <span class="guard-foot">GGBW SECURITY GATE / CLIENT CHECK</span>
+        <span class="guard-foot" id="guardFoot">Thanks for understanding.</span>
       </div>
     </div>
   </div>
@@ -802,6 +802,9 @@
   var kicker = document.getElementById('guardKicker');
   var meta = document.getElementById('guardMeta');
   var retry = document.getElementById('guardRetry');
+  var guardImage = document.getElementById('guardImage');
+  var mediaLabel = document.getElementById('guardMediaLabel');
+  var guardFoot = document.getElementById('guardFoot');
   var blockedReason = '';
 
   function showGuard(reason){
@@ -809,17 +812,25 @@
     guard.classList.toggle('adblock', reason === 'adblock');
     guard.classList.toggle('brave', reason === 'brave');
     if(reason === 'brave'){
-      state.textContent = 'BROWSER RESTRICTED';
-      kicker.textContent = 'UNSUPPORTED BROWSER DETECTED';
-      title.textContent = 'BRAVE BROWSER IS NOT SUPPORTED';
-      message.textContent = 'GGBlueWhale could not verify this browser as supported. Open the site in another browser to continue.';
-      meta.textContent = 'BROWSER STATUS: BRAVE DETECTED';
+      state.textContent = 'NOT SUPPORTED';
+      kicker.textContent = 'PLEASE USE ANOTHER BROWSER';
+      title.textContent = 'BRAVE ISN’T SUPPORTED';
+      message.textContent = 'This site doesn’t currently work properly in Brave. Please open GGBlueWhale in Chrome, Edge, or Firefox instead.';
+      meta.textContent = 'Detected browser: Brave';
+      guardImage.src = 'https://www.bleepstatic.com/content/hl-images/2022/06/22/Brave.jpg';
+      guardImage.alt = 'Brave browser';
+      mediaLabel.textContent = 'BRAVE BROWSER';
+      guardFoot.textContent = 'Please open the site in a different browser.';
     }else{
-      state.textContent = 'ACCESS BLOCKED';
-      kicker.textContent = 'CONTENT FILTER DETECTED';
-      title.textContent = 'PLEASE DISABLE YOUR AD BLOCKER';
-      message.textContent = 'An ad-blocking feature appears to be preventing this page from loading its required advertising resources. Allow this site in your content blocker, then run the check again.';
-      meta.textContent = 'REQUEST STATUS: BLOCKED BY CLIENT FILTER';
+      state.textContent = 'ONE MORE STEP';
+      kicker.textContent = 'AD BLOCKER DETECTED';
+      title.textContent = 'PLEASE TURN OFF YOUR AD BLOCKER';
+      message.textContent = 'Your ad blocker is stopping parts of this page from loading. Please allow ads on this site, then tap the button below to try again.';
+      meta.textContent = 'Ad blocker: detected';
+      guardImage.src = 'https://blog.quindorian.org/wp-content/uploads/2016/06/maxresdefault1.jpg';
+      guardImage.alt = 'Ad blocker notice';
+      mediaLabel.textContent = 'QUICK SITE CHECK';
+      guardFoot.textContent = 'Thanks for supporting the site.';
     }
     guard.classList.add('show');
     document.body.style.overflow = 'hidden';
